@@ -1,0 +1,2713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HetQ Compiler Studio</title>
+<style>
+  :root {
+    --bg-app: #ffffff;
+    --bg-panel: #f6f8fa;
+    --bg-subtle: #f0f2f5;
+    --bg-input: #ffffff;
+    --bg-hover: #eaeef2;
+    --bg-active: #dde8f8;
+    --bg-code: #fbfcfd;
+    --border: #d8dee4;
+    --border-subtle: #e6ebf0;
+    --fg: #1f2328;
+    --fg-secondary: #4d5761;
+    --fg-muted: #6e7781;
+    --accent: #0969da;
+    --accent-hover: #0757b8;
+    --accent-fg: #ffffff;
+    --accent-soft: #ddf4ff;
+    --ok: #1a7f37;
+    --ok-bg: #dafbe1;
+    --warn: #9a6700;
+    --warn-bg: #fff8c5;
+    --err: #cf222e;
+    --err-bg: #ffebe9;
+    --tier-cpu: #0969da;
+    --tier-adder: #0e7490;
+    --tier-spin: #6f42c1;
+    --tier-ram: #1a7f37;
+    --tier-cold: #57606a;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+
+  html.dark {
+    --bg-app: #131416;
+    --bg-panel: #1a1c1f;
+    --bg-subtle: #22252a;
+    --bg-input: #16181b;
+    --bg-hover: #282c33;
+    --bg-active: #1d3251;
+    --bg-code: #15171a;
+    --border: #2e3238;
+    --border-subtle: #24282e;
+    --fg: #e6edf3;
+    --fg-secondary: #9ca3af;
+    --fg-muted: #76808c;
+    --accent: #2f81f7;
+    --accent-hover: #4992ff;
+    --accent-fg: #ffffff;
+    --accent-soft: rgba(47, 129, 247, 0.15);
+    --ok: #3fb950;
+    --ok-bg: rgba(63, 185, 80, 0.14);
+    --warn: #d29922;
+    --warn-bg: rgba(210, 153, 34, 0.15);
+    --err: #f85149;
+    --err-bg: rgba(248, 81, 73, 0.15);
+    --tier-cpu: #58a6ff;
+    --tier-adder: #39c5cf;
+    --tier-spin: #a371f7;
+    --tier-ram: #3fb950;
+    --tier-cold: #8b949e;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-app);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* App Shell */
+  .ide-shell {
+    display: grid;
+    grid-template-rows: 38px 1fr 24px;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  /* Top Command Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+    user-select: none;
+  }
+
+  .topbar-left, .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .app-title {
+    font-weight: 600;
+    font-size: 12.5px;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding-right: 8px;
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .app-square {
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .breadcrumb {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--fg-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 4px;
+  }
+
+  .dirty-dot {
+    display: none;
+    font-size: 11px;
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .dirty-dot.visible {
+    display: inline;
+  }
+
+  /* Standard Minimal Controls */
+  button, .btn-file, select, input[type="text"], input[type="number"] {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    color: var(--fg);
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    height: 26px;
+    padding: 0 9px;
+    outline: none;
+  }
+
+  button, .btn-file {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-weight: 500;
+    white-space: nowrap;
+    background: var(--bg-app);
+  }
+
+  button:hover, .btn-file:hover {
+    background: var(--bg-hover);
+  }
+
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+    font-weight: 600;
+  }
+
+  button.primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  button.active-toggle {
+    background: var(--bg-active);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  select:focus, input[type="text"]:focus, input[type="number"]:focus {
+    border-color: var(--accent);
+  }
+
+  /* Main 4-Column Workspace: Activity Rail | Sidebar | Editor+Circuit | Inspector */
+  .main-area {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Activity Rail */
+  .activity-rail {
+    width: 38px;
+    flex-shrink: 0;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 0;
+    gap: 4px;
+  }
+
+  .rail-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--fg-muted);
+    border-radius: 4px;
+  }
+
+  .rail-btn:hover {
+    color: var(--fg);
+    background: var(--bg-hover);
+  }
+
+  .rail-btn.active {
+    color: var(--fg);
+    background: var(--bg-subtle);
+    border-color: var(--border);
+  }
+
+  /* Left Sidebar */
+  .sidebar {
+    width: 264px;
+    flex-shrink: 0;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sidebar.collapsed {
+    display: none;
+  }
+
+  .sidebar-header {
+    height: 30px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--fg-muted);
+    flex-shrink: 0;
+  }
+
+  .sidebar-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  .side-pane {
+    display: none;
+  }
+  .side-pane.active {
+    display: block;
+  }
+
+  /* Explorer Tree */
+  .tree-search {
+    width: 100%;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+
+  .tree-group {
+    margin-bottom: 6px;
+  }
+
+  .tree-group-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--fg-secondary);
+    cursor: pointer;
+    border-radius: 3px;
+    user-select: none;
+  }
+
+  .tree-group-hdr:hover {
+    background: var(--bg-hover);
+  }
+
+  .tree-items {
+    padding-left: 8px;
+    margin-top: 2px;
+  }
+
+  .tree-group.closed .tree-items {
+    display: none;
+  }
+
+  .tree-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 8px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--fg);
+    border-radius: 3px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tree-item:hover {
+    background: var(--bg-hover);
+  }
+
+  .tree-item.selected {
+    background: var(--bg-active);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .tree-badge {
+    font-size: 10px;
+    color: var(--fg-muted);
+    margin-left: 6px;
+  }
+
+  /* Config Form */
+  .cfg-section {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .cfg-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--fg-secondary);
+    margin-bottom: 6px;
+  }
+
+  .cfg-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-bottom: 7px;
+  }
+
+  .cfg-field label {
+    font-size: 11.5px;
+    color: var(--fg-secondary);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .cfg-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .cfg-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+    font-size: 12px;
+    color: var(--fg);
+    cursor: pointer;
+  }
+
+  .cfg-check input {
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  /* Resizable Splitters */
+  .v-resizer {
+    width: 4px;
+    cursor: col-resize;
+    background: transparent;
+    border-right: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .v-resizer:hover {
+    background: var(--accent);
+  }
+
+  .h-resizer {
+    height: 4px;
+    cursor: row-resize;
+    background: transparent;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .h-resizer:hover {
+    background: var(--accent);
+  }
+
+  /* Center Editor + Circuit Pane */
+  .center-pane {
+    width: 39%;
+    min-width: 290px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--bg-app);
+  }
+
+  .pane-tabbar {
+    height: 30px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .pane-tabs {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 2px;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    height: 30px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--fg-secondary);
+    padding: 0 8px;
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  .tab-btn:hover {
+    color: var(--fg);
+    background: var(--bg-hover);
+  }
+
+  .tab-btn.active {
+    color: var(--fg);
+    font-weight: 600;
+    border-bottom-color: var(--accent);
+    background: var(--bg-app);
+  }
+
+  /* Code Editor Container */
+  .editor-split {
+    flex: 1;
+    display: flex;
+    min-height: 140px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .editor-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .editor-box + .editor-box {
+    border-left: 1px solid var(--border);
+  }
+
+  .editor-subhdr {
+    height: 24px;
+    padding: 0 8px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--fg-secondary);
+  }
+
+  .code-wrap {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    background: var(--bg-code);
+    overflow: hidden;
+  }
+
+  .gutter {
+    width: 42px;
+    padding: 8px 6px 8px 0;
+    text-align: right;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border-subtle);
+    color: var(--fg-muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 18px;
+    user-select: none;
+    overflow: hidden;
+    white-space: pre;
+  }
+
+  textarea.qasm-editor {
+    flex: 1;
+    border: none;
+    resize: none;
+    padding: 8px 10px;
+    background: var(--bg-code);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 18px;
+    outline: none;
+    white-space: pre;
+    overflow: auto;
+    tab-size: 2;
+  }
+
+  .error-banner {
+    display: none;
+    padding: 6px 10px;
+    background: var(--err-bg);
+    color: var(--err);
+    border-top: 1px solid var(--err);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+  .error-banner.visible {
+    display: block;
+  }
+
+  /* Bottom Circuit Wire Visualizer Subpane */
+  .wire-pane {
+    height: 245px;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-app);
+  }
+
+  .wire-canvas {
+    flex: 1;
+    overflow: auto;
+    padding: 8px;
+    background: var(--bg-app);
+  }
+
+  /* Right Inspector Pane */
+  .right-pane {
+    flex: 1;
+    min-width: 340px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--bg-app);
+  }
+
+  /* 6-Cell Metrics Strip */
+  .metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-panel);
+    flex-shrink: 0;
+  }
+
+  .metric-cell {
+    padding: 7px 10px;
+    border-right: 1px solid var(--border-subtle);
+    min-width: 0;
+  }
+  .metric-cell:last-child {
+    border-right: none;
+  }
+
+  .metric-lbl {
+    font-size: 10.5px;
+    color: var(--fg-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .metric-val {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fg);
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .metric-sub {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--fg-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Output Inspector Body */
+  .inspector-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+  }
+
+  .out-view {
+    display: none;
+  }
+  .out-view.active {
+    display: block;
+  }
+
+  /* Clean Engineering Tables & Sections */
+  .sec-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 8px 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .sec-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .sec-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--fg-muted);
+  }
+
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  table.data-table th {
+    background: var(--bg-panel);
+    color: var(--fg-secondary);
+    font-weight: 600;
+    font-size: 10.5px;
+    text-align: left;
+    padding: 5.5px 6.5px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  table.data-table td {
+    padding: 5px 6.5px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  table.data-table tr:hover td {
+    background: var(--bg-subtle);
+  }
+
+  table.data-table tr.row-highlight td {
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  .num {
+    text-align: right !important;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Inline Status Tags */
+  .tag {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--fg-secondary);
+  }
+
+  .tag.ok {
+    color: var(--ok);
+    background: var(--ok-bg);
+    border-color: transparent;
+  }
+
+  .tag.warn {
+    color: var(--warn);
+    background: var(--warn-bg);
+    border-color: transparent;
+  }
+
+  .tag.err {
+    color: var(--err);
+    background: var(--err-bg);
+    border-color: transparent;
+  }
+
+  /* Clean Comparative Bars */
+  .bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 155px 1fr 110px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+
+  .bar-track {
+    height: 12px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--fg-muted);
+  }
+  .bar-fill.primary {
+    background: var(--accent);
+  }
+
+  /* Key-Value Grid */
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .kv-box {
+    padding: 7px 9px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-panel);
+    border-radius: 3px;
+  }
+
+  .kv-k {
+    font-size: 11px;
+    color: var(--fg-muted);
+  }
+
+  .kv-v {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fg);
+    margin-top: 2px;
+  }
+
+  .svg-panel {
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    border-radius: 3px;
+    padding: 8px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+  }
+
+  pre.json-pre {
+    margin: 0;
+    padding: 10px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    overflow: auto;
+    max-height: 520px;
+    color: var(--fg);
+  }
+
+  /* Status Bar */
+  .statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--fg-secondary);
+    user-select: none;
+  }
+
+  .status-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dot-online {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+    display: inline-block;
+    margin-right: 4px;
+  }
+
+  /* Sub-navigation inside Compiler Passes */
+  .subnav {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 6px;
+  }
+
+  @media (max-width: 1100px) {
+    .metrics-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>
+</head>
+<body>
+<div class="ide-shell">
+
+  <!-- TOP COMMAND BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="app-title"><span class="app-square"></span>HetQ Studio</span>
+      <span id="crumbText" class="breadcrumb">utility / RSA-2048</span>
+      <span id="dirtyBadge" class="dirty-dot">[edited]</span>
+    </div>
+    <div class="topbar-right">
+      <button id="btnCompile" class="primary" title="Compile active circuit (Ctrl+Enter)">Compile</button>
+      <button id="btnPinA" title="Save current compiled state as Snapshot A for A/B diff">Pin Snapshot A</button>
+      <button id="btnSplitAB" title="Toggle dual side-by-side OpenQASM editor (Circuit A vs Circuit B)">Split A/B</button>
+      <label class="btn-file" title="Load .qasm file from disk">
+        Open .qasm
+        <input id="fileInput" type="file" accept=".qasm,.txt" style="display:none;" />
+      </label>
+      <button id="btnExportJson" title="Download compiled report JSON">Export JSON</button>
+      <button id="btnTheme" title="Switch Light / Dark theme">Dark</button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="main-area" id="mainArea">
+
+    <!-- LEFT ACTIVITY RAIL -->
+    <nav class="activity-rail" aria-label="Sidebar Panels">
+      <button class="rail-btn active" data-side="explorer" title="Circuit Explorer (136 Workloads)">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 3.5h4l1.5 1.5H14v8.5H2V3.5z"/></svg>
+      </button>
+      <button class="rail-btn" data-side="config" title="Compiler &amp; Hardware Configuration">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.5" fill="var(--bg-panel)"/><circle cx="11" cy="8" r="1.5" fill="var(--bg-panel)"/><circle cx="7" cy="12" r="1.5" fill="var(--bg-panel)"/></svg>
+      </button>
+      <button class="rail-btn" data-side="generator" title="Parametric Circuit Generator">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2v12M2 8h12"/></svg>
+      </button>
+    </nav>
+
+    <!-- COLLAPSIBLE LEFT SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span id="sidebarTitle">Explorer</span>
+        <span id="circuitCountLbl" class="mono">136</span>
+      </div>
+      <div class="sidebar-body">
+
+        <!-- SIDE 1: CIRCUIT EXPLORER -->
+        <div class="side-pane active" id="side-explorer">
+          <input id="treeFilter" class="tree-search" type="text" placeholder="Filter circuits (e.g. rsa, qft, adder)..." />
+          <div id="circuitTree"></div>
+        </div>
+
+        <!-- SIDE 2: COMPILER & HARDWARE CONFIG -->
+        <div class="side-pane" id="side-config">
+          <div class="cfg-section">
+            <div class="cfg-section-title">Target Architecture &amp; Noise</div>
+            <div class="cfg-field">
+              <label>Architecture Baseline</label>
+              <select id="cfgBaseline">
+                <option value="active_heterogeneous_hetq">HetQ Active 4-Tier (Ours)</option>
+                <option value="passive_hierarchical_qldpc">Passive Multi-Modality (Q-NEXUS)</option>
+                <option value="monolithic_surface">Monolithic Surface (Willow)</option>
+                <option value="homogeneous_multi_chip_dqc">Multi-Chip Optical DQC (memQ)</option>
+                <option value="monolithic_trapped_ion">Trapped-Ion QCCD (Quantinuum)</option>
+                <option value="monolithic_neutral_atom">Neutral-Atom Array (QuEra)</option>
+              </select>
+            </div>
+            <div class="cfg-field">
+              <label>Noise &amp; Error-Correction Mode</label>
+              <select id="cfgNoiseMode">
+                <option value="adaptive_heterogeneous_qec">Adaptive Heterogeneous QEC</option>
+                <option value="fixed_uniform_qec">Fixed Uniform QEC</option>
+                <option value="physical_noise_no_qec">Physical Noise (No QEC)</option>
+                <option value="noiseless">Noiseless Ideal</option>
+              </select>
+            </div>
+            <label class="cfg-check" title="For RSA-2048, FeMoco-152, Fermi-Hubbard-200, and AQFT-1000: evaluate full published epoch counts when source is unmodified">
+              <input type="checkbox" id="cfgUtilityScale" checked />
+              <span>Full Literature Scale (Utility FTQC)</span>
+            </label>
+          </div>
+
+          <div class="cfg-section">
+            <div class="cfg-section-title">Co-Designed Compiler Mechanisms</div>
+            <label class="cfg-check"><input type="checkbox" id="cfgSpin1D" checked /><span>L1 1D Spin-Strip Contraction (3&times;d)</span></label>
+            <label class="cfg-check"><input type="checkbox" id="cfgPim" checked /><span>L2 In-Memory qLDPC Routing (PIM)</span></label>
+            <label class="cfg-check"><input type="checkbox" id="cfgPrefetch" checked /><span>Async Cross-Code Bell Prefetch</span></label>
+            <label class="cfg-check"><input type="checkbox" id="cfgLookahead" checked /><span>4-Pass Lookahead Flow Scheduler</span></label>
+            <label class="cfg-check"><input type="checkbox" id="cfgAdder" checked /><span>Dedicated Gidney Adder ASIC</span></label>
+            <label class="cfg-check"><input type="checkbox" id="cfgCultivation" checked /><span>Cultivated Magic-State Factories</span></label>
+          </div>
+
+          <div class="cfg-section">
+            <div class="cfg-section-title">Hardware Physics Parameters</div>
+            <div class="cfg-row-2">
+              <div class="cfg-field">
+                <label>CPU Cores</label>
+                <input type="number" id="cfgCores" value="8" min="1" max="64" step="1" class="mono" />
+              </div>
+              <div class="cfg-field">
+                <label>Target Error</label>
+                <input type="number" id="cfgTargetErr" value="0.01" min="0.0001" max="0.5" step="0.001" class="mono" />
+              </div>
+            </div>
+            <div class="cfg-row-2">
+              <div class="cfg-field">
+                <label>CPU 2Q Err p2Q</label>
+                <input type="number" id="cfgP2Q" value="0.00035" min="0.00001" max="0.02" step="0.00005" class="mono" />
+              </div>
+              <div class="cfg-field">
+                <label>CPU Cycle (us)</label>
+                <input type="number" id="cfgCpuCycle" value="1.1" min="0.1" max="50" step="0.1" class="mono" />
+              </div>
+            </div>
+            <div class="cfg-row-2">
+              <div class="cfg-field">
+                <label>qLDPC Cycle (us)</label>
+                <input type="number" id="cfgRamCycle" value="100" min="1" max="5000" step="10" class="mono" />
+              </div>
+              <div class="cfg-field">
+                <label>Spin Bias &eta;</label>
+                <input type="number" id="cfgSpinBias" value="54" min="1" max="1000" step="1" class="mono" />
+              </div>
+            </div>
+            <div class="cfg-row-2">
+              <div class="cfg-field">
+                <label>Magic Factories</label>
+                <input type="number" id="cfgFactories" value="4" min="1" max="32" step="1" class="mono" />
+              </div>
+              <div class="cfg-field">
+                <label>Lookahead H</label>
+                <input type="number" id="cfgLookaheadDepth" value="64" min="4" max="512" step="4" class="mono" />
+              </div>
+            </div>
+            <div class="cfg-row-2">
+              <div class="cfg-field">
+                <label>Optical EPR (Hz)</label>
+                <input type="number" id="cfgEprRate" value="100000" min="100" max="10000000" step="10000" class="mono" />
+              </div>
+              <div class="cfg-field">
+                <label>Switch Topology</label>
+                <select id="cfgTopology">
+                  <option value="all_to_all">all_to_all</option>
+                  <option value="grid_2d">grid_2d</option>
+                  <option value="star_hub">star_hub</option>
+                  <option value="ring">ring</option>
+                  <option value="chain">chain</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; margin-top:8px;">
+              <button id="btnApplyCfg" class="primary" style="flex:1;">Compile with Config</button>
+              <button id="btnResetCfg">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIDE 3: PARAMETRIC CIRCUIT GENERATOR -->
+        <div class="side-pane" id="side-generator">
+          <div class="cfg-section">
+            <div class="cfg-section-title">Synthesize Custom OpenQASM 2.0</div>
+            <div class="cfg-field">
+              <label>Algorithm Template</label>
+              <select id="genTemplate">
+                <option value="het_register">Active Compute + Memory Register</option>
+                <option value="qft">Approximate Quantum Fourier Transform</option>
+                <option value="adder">Cuccaro Ripple-Carry Adder (MAJ/UMA)</option>
+                <option value="grover">Grover Oracle &amp; Diffusion</option>
+                <option value="ising">2D Trotterized Ising Dynamics</option>
+                <option value="qaoa">QAOA Ring Ansatz</option>
+                <option value="ghz">GHZ Entanglement Cascade</option>
+              </select>
+            </div>
+            <div class="cfg-row-2">
+              <div class="cfg-field">
+                <label>Logical Qubits N</label>
+                <input type="number" id="genQubits" value="24" min="2" max="256" step="1" class="mono" />
+              </div>
+              <div class="cfg-field">
+                <label>Layers / Rounds</label>
+                <input type="number" id="genDepth" value="4" min="1" max="64" step="1" class="mono" />
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-top:8px;">
+              <button id="btnGenLoad" class="primary">Generate into Main Editor</button>
+              <button id="btnGenLoadB">Generate into Compare Editor B</button>
+            </div>
+          </div>
+          <div style="font-size:11.5px; color:var(--fg-muted); line-height:1.5;">
+            Generates standard OpenQASM 2.0 directly in the editor. Edit any gate (`h`, `cx`, `cz`, `t`, `tdg`, `ccx`, `rz`, `rx`, `ry`, `cp`, `swap`) and press <span class="mono">Ctrl+Enter</span> to recompile across all 6 hardware baselines.
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- CENTER PANE: OPENQASM EDITOR + CIRCUIT WIRE DIAGRAM -->
+    <section class="center-pane" id="centerPane">
+      <div class="pane-tabbar">
+        <div class="pane-tabs">
+          <span class="tab-btn active" id="editorTabTitle">rsa_2048.qasm</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <button id="btnInsertGate" title="Append sample Clifford+T block at cursor">+ Gate Block</button>
+          <button id="btnNewCircuit" title="Start from a minimal 6-qubit OpenQASM 2.0 template">New</button>
+        </div>
+      </div>
+
+      <!-- Code Editor (Single or Split A/B) -->
+      <div class="editor-split" id="editorSplit">
+        <div class="editor-box" id="editorBoxA">
+          <div class="editor-subhdr" id="subhdrA" style="display:none;">
+            <span class="mono">Circuit A (Baseline Input)</span>
+            <span id="linesCountA" class="mono">0 lines</span>
+          </div>
+          <div class="code-wrap">
+            <div class="gutter" id="gutterA">1</div>
+            <textarea id="qasmEditorA" class="qasm-editor" spellcheck="false" aria-label="OpenQASM Editor A"></textarea>
+          </div>
+        </div>
+
+        <div class="editor-box" id="editorBoxB" style="display:none;">
+          <div class="editor-subhdr">
+            <span class="mono">Circuit B (Comparison Input)</span>
+            <button id="btnRunSplitCompare" class="primary" style="height:20px; font-size:11px; padding:0 7px;">Diff A vs B</button>
+          </div>
+          <div class="code-wrap">
+            <div class="gutter" id="gutterB">1</div>
+            <textarea id="qasmEditorB" class="qasm-editor" spellcheck="false" aria-label="OpenQASM Editor B"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div id="errorBanner" class="error-banner"></div>
+
+      <div class="h-resizer" id="hResizer"></div>
+
+      <!-- Quantum Circuit Topological Wire Diagram -->
+      <div class="wire-pane" id="wirePane">
+        <div class="pane-tabbar">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0; overflow:hidden;">
+            <span style="font-weight:600; font-size:11.5px; white-space:nowrap;">Circuit Wires</span>
+            <span id="wireMetaLbl" class="mono" style="font-size:10.5px; color:var(--fg-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></span>
+          </div>
+          <div style="display:flex; align-items:center; gap:7px; font-size:10.5px; white-space:nowrap; flex-shrink:0;">
+            <span style="color:var(--tier-cpu);" class="mono">&#9632; CPU</span>
+            <span style="color:var(--tier-adder);" class="mono">&#9632; Add</span>
+            <span style="color:var(--tier-spin);" class="mono">&#9632; L1</span>
+            <span style="color:var(--tier-ram);" class="mono">&#9632; PIM</span>
+            <select id="wireZoom" style="height:21px; font-size:10.5px; padding:0 4px;">
+              <option value="0.85">85%</option>
+              <option value="1" selected>100%</option>
+              <option value="1.2">120%</option>
+            </select>
+          </div>
+        </div>
+        <div class="wire-canvas" id="wireCanvas"></div>
+      </div>
+    </section>
+
+    <div class="v-resizer" id="vResizer"></div>
+
+    <!-- RIGHT PANE: COMPILER INSPECTOR & DIFF OUTPUT -->
+    <section class="right-pane" id="rightPane">
+
+      <!-- 6-Metric Strip -->
+      <div class="metrics-strip">
+        <div class="metric-cell">
+          <div class="metric-lbl">Logical</div>
+          <div class="metric-val" id="mLogical">--</div>
+          <div class="metric-sub" id="mGatesSub">--</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-lbl">Distance</div>
+          <div class="metric-val" id="mDistance">--</div>
+          <div class="metric-sub" id="mCodeSub">--</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-lbl">Physical Q</div>
+          <div class="metric-val" id="mPhysQ">--</div>
+          <div class="metric-sub" id="mPhysSub">--</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-lbl">Runtime</div>
+          <div class="metric-val" id="mRuntime">--</div>
+          <div class="metric-sub" id="mTimeSub">--</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-lbl">Space-Time</div>
+          <div class="metric-val" id="mStv">--</div>
+          <div class="metric-sub" id="mStvSub">--</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-lbl">Fidelity</div>
+          <div class="metric-val" id="mFidelity">--</div>
+          <div class="metric-sub" id="mFidSub">--</div>
+        </div>
+      </div>
+
+      <!-- 7 Output Inspector Tabs -->
+      <div class="pane-tabbar">
+        <div class="pane-tabs" id="outTabs">
+          <button class="tab-btn active" data-out="chips">6-Chip</button>
+          <button class="tab-btn" data-out="diff">A/B Diff</button>
+          <button class="tab-btn" data-out="passes">Passes (P1–P4)</button>
+          <button class="tab-btn" data-out="qec">QEC</button>
+          <button class="tab-btn" data-out="ablations">Ablations</button>
+          <button class="tab-btn" data-out="benchmarks">Benchmarks (136)</button>
+          <button class="tab-btn" data-out="json">JSON / CLI</button>
+        </div>
+      </div>
+
+      <div class="inspector-body">
+
+        <!-- VIEW 1: 6-CHIP & 4-MODE COMPARISON -->
+        <div class="out-view active" id="out-chips">
+          <div class="sec-hdr">
+            <span class="sec-title">Side-by-Side Architecture Comparison</span>
+            <span class="sec-meta" id="chipsModeMeta">Adaptive Heterogeneous QEC</span>
+          </div>
+          <div id="chipTableWrap"></div>
+
+          <div class="sec-hdr">
+            <span class="sec-title">Physical Qubit &amp; Runtime Scaling (Log10 Scale)</span>
+            <span class="sec-meta">Lower is better</span>
+          </div>
+          <div id="chipBarsWrap"></div>
+
+          <div class="sec-hdr">
+            <span class="sec-title">4-Mode Program Survival Fidelity Matrix (All 6 Architectures)</span>
+            <span class="sec-meta">Target &ge; 99.0%</span>
+          </div>
+          <div id="fourModeWrap"></div>
+        </div>
+
+        <!-- VIEW 2: A/B CIRCUIT & CONFIG DIFF -->
+        <div class="out-view" id="out-diff">
+          <div class="sec-hdr">
+            <span class="sec-title">Side-by-Side Diff Inspector (Snapshot A vs. Snapshot B)</span>
+            <div style="display:flex; gap:6px;">
+              <button id="btnDiffVsPassive" style="height:22px; font-size:11px;">Quick Diff: Active HetQ vs Passive</button>
+              <button id="btnDiffVsMono" style="height:22px; font-size:11px;">Quick Diff: Active HetQ vs Monolithic</button>
+            </div>
+          </div>
+          <div id="diffContentWrap"></div>
+        </div>
+
+        <!-- VIEW 3: 4 COMPILER PASSES -->
+        <div class="out-view" id="out-passes">
+          <div class="subnav" id="passSubnav">
+            <button class="active-toggle" data-pass="p1">Pass 1: Partitioner</button>
+            <button data-pass="p2">Pass 2: Adaptive QEC</button>
+            <button data-pass="p3">Pass 3: Entanglement &amp; Gantt</button>
+            <button data-pass="p4">Pass 4: Pauli Frame</button>
+          </div>
+          <div id="passDetailWrap"></div>
+        </div>
+
+        <!-- VIEW 4: QEC LATTICE GEOMETRY -->
+        <div class="out-view" id="out-qec">
+          <div class="sec-hdr">
+            <span class="sec-title">Modality-Native QEC Code Geometry</span>
+            <span class="sec-meta" id="qecGeoMeta"></span>
+          </div>
+          <div id="qecGeoWrap"></div>
+        </div>
+
+        <!-- VIEW 5: COMPONENT ABLATIONS & SWEEPS -->
+        <div class="out-view" id="out-ablations">
+          <div class="sec-hdr">
+            <span class="sec-title">Live Component Ablation Study (A0–A4 on Active Circuit)</span>
+            <span class="sec-meta" id="ablCircuitMeta"></span>
+          </div>
+          <div id="ablationTableWrap"></div>
+
+          <div class="sec-hdr" style="margin-top:14px;">
+            <span class="sec-title">Multi-Core CPU Speedup &amp; Memory-Clock Ratio Sweeps</span>
+            <button id="btnRunSweeps" class="primary" style="height:22px; font-size:11px;">Run Live Sweeps</button>
+          </div>
+          <div id="sweepsWrap">
+            <div style="color:var(--fg-muted); font-size:12px; padding:8px 0;">
+              Click <b>Run Live Sweeps</b> to evaluate 1&ndash;16 CPU cores and T_RAM / T_CPU ratios (1&ndash;1000&times;) on the active circuit.
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 6: 136-CIRCUIT BENCHMARK EXPLORER -->
+        <div class="out-view" id="out-benchmarks">
+          <div class="sec-hdr">
+            <span class="sec-title">136-Circuit Benchmark Suite (Click Any Row to Load &amp; Compile)</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <select id="benchCatFilter" style="height:23px; font-size:11.5px;">
+                <option value="all">All Categories</option>
+                <option value="utility">Utility FTQC (4)</option>
+                <option value="small">Small</option>
+                <option value="medium">Medium</option>
+                <option value="large">Large</option>
+              </select>
+              <input id="benchSearch" type="text" placeholder="Search benchmark..." style="height:23px; font-size:11.5px; width:150px;" />
+            </div>
+          </div>
+          <div id="benchSuiteWrap"></div>
+        </div>
+
+        <!-- VIEW 7: RAW JSON & CLI -->
+        <div class="out-view" id="out-json">
+          <div class="sec-hdr">
+            <span class="sec-title">Reproducible CLI Command</span>
+            <button id="btnCopyCli" style="height:22px; font-size:11px;">Copy CLI</button>
+          </div>
+          <pre id="cliBox" class="json-pre" style="margin-bottom:14px;"></pre>
+
+          <div class="sec-hdr">
+            <span class="sec-title">Full Compiler &amp; Simulator Output JSON</span>
+            <button id="btnCopyJson" style="height:22px; font-size:11px;">Copy JSON</button>
+          </div>
+          <pre id="jsonBox" class="json-pre"></pre>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- BOTTOM STATUS BAR -->
+  <footer class="statusbar">
+    <div class="status-group">
+      <span><span class="dot-online"></span><span id="statusEngine">HetQ Compiler Engine</span></span>
+      <span id="statusParseMode">Mode: --</span>
+      <span id="statusSv">Statevector: --</span>
+    </div>
+    <div class="status-group">
+      <span id="statusLatency">Compile: -- ms</span>
+      <span>Shortcut: Ctrl+Enter</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+window.__HETQ_OFFLINE_BOOTSTRAP__ = null;
+
+(function() {
+  "use strict";
+
+  const state = {
+    catalog: null,
+    selectedCircuitId: "utility/RSA-2048",
+    activeName: "RSA-2048",
+    activeCategory: "utility",
+    activeUtilityName: "RSA-2048",
+    cleanSourceHash: "",
+    isEdited: false,
+    splitAB: false,
+    activePassTab: "p1",
+    currentResult: null,
+    snapshotA: null,
+    snapshotARequest: null,
+    diffPayload: null,
+    benchmarkSuite: null,
+    offlineMode: false
+  };
+
+  const el = (id) => document.getElementById(id);
+
+  function fmtInt(n) {
+    if (n === null || n === undefined || Number.isNaN(Number(n))) return "--";
+    return Math.round(Number(n)).toLocaleString("en-US");
+  }
+
+  function fmtCompact(n) {
+    const v = Number(n || 0);
+    if (v >= 1e9) return (v / 1e9).toFixed(2) + "B";
+    if (v >= 1e6) return (v / 1e6).toFixed(2) + "M";
+    if (v >= 1e4) return (v / 1e3).toFixed(1) + "k";
+    return fmtInt(v);
+  }
+
+  function fmtDuration(seconds) {
+    const s = Number(seconds || 0);
+    if (s <= 0) return "0 us";
+    if (s < 1e-3) return (s * 1e6).toFixed(2) + " us";
+    if (s < 1.0) return (s * 1e3).toFixed(2) + " ms";
+    if (s < 120.0) return s.toFixed(2) + " s";
+    if (s < 3600.0) return (s / 60.0).toFixed(2) + " min";
+    if (s < 86400.0 * 2) return (s / 3600.0).toFixed(2) + " hr";
+    if (s < 86400.0 * 365) return (s / 86400.0).toFixed(2) + " days";
+    return (s / (86400.0 * 365.25)).toFixed(1) + " yr";
+  }
+
+  function fmtStv(qubitSeconds) {
+    const qs = Number(qubitSeconds || 0);
+    if (qs >= 86400.0 * 100) {
+      return fmtCompact(qs / 86400.0) + " Q·days";
+    }
+    if (qs >= 1.0) {
+      return fmtCompact(qs) + " Q·s";
+    }
+    return (qs * 1e3).toFixed(2) + " Q·ms";
+  }
+
+  function fmtPct(f, digits = 4) {
+    if (f === null || f === undefined) return "--";
+    return (Number(f) * 100.0).toFixed(digits) + "%";
+  }
+
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function updateGutter(textareaEl, gutterEl, countEl) {
+    const lines = textareaEl.value.split("\n").length;
+    const nums = [];
+    for (let i = 1; i <= lines; i++) nums.push(i);
+    gutterEl.textContent = nums.join("\n");
+    if (countEl) countEl.textContent = lines + " lines";
+  }
+
+  function syncEditorScroll(textareaEl, gutterEl) {
+    textareaEl.addEventListener("scroll", () => {
+      gutterEl.scrollTop = textareaEl.scrollTop;
+    });
+  }
+
+  function readConfigFromUI() {
+    return {
+      enable_1d_spin_cache_compression: el("cfgSpin1D").checked,
+      enable_in_memory_qldpc_compute: el("cfgPim").checked,
+      enable_async_bell_prefetch: el("cfgPrefetch").checked,
+      enable_lookahead_flow_scheduler: el("cfgLookahead").checked,
+      enable_adder_asic: el("cfgAdder").checked,
+      use_cultivated_magic_states: el("cfgCultivation").checked,
+      num_cpu_cores: Number(el("cfgCores").value || 8),
+      target_total_logical_error: Number(el("cfgTargetErr").value || 0.01),
+      cpu_two_qubit_error: Number(el("cfgP2Q").value || 0.00035),
+      cpu_cycle_time_us: Number(el("cfgCpuCycle").value || 1.1),
+      ram_cycle_time_us: Number(el("cfgRamCycle").value || 100.0),
+      spin_cache_noise_bias: Number(el("cfgSpinBias").value || 54.0),
+      num_magic_state_factories: Number(el("cfgFactories").value || 4),
+      lookahead_depth: Number(el("cfgLookaheadDepth").value || 64),
+      optical_epr_generation_rate_hz: Number(el("cfgEprRate").value || 100000),
+      network_topology: el("cfgTopology").value
+    };
+  }
+
+  function resetConfigUI() {
+    el("cfgBaseline").value = "active_heterogeneous_hetq";
+    el("cfgNoiseMode").value = "adaptive_heterogeneous_qec";
+    el("cfgUtilityScale").checked = true;
+    el("cfgSpin1D").checked = true;
+    el("cfgPim").checked = true;
+    el("cfgPrefetch").checked = true;
+    el("cfgLookahead").checked = true;
+    el("cfgAdder").checked = true;
+    el("cfgCultivation").checked = true;
+    el("cfgCores").value = 8;
+    el("cfgTargetErr").value = 0.01;
+    el("cfgP2Q").value = 0.00035;
+    el("cfgCpuCycle").value = 1.1;
+    el("cfgRamCycle").value = 100;
+    el("cfgSpinBias").value = 54;
+    el("cfgFactories").value = 4;
+    el("cfgLookaheadDepth").value = 64;
+    el("cfgEprRate").value = 100000;
+    el("cfgTopology").value = "all_to_all";
+  }
+
+  function buildCompileRequest(qasmOverride, customOverrides) {
+    const qasmText = qasmOverride !== undefined ? qasmOverride : el("qasmEditorA").value;
+    const useUtility = el("cfgUtilityScale").checked && !state.isEdited && Boolean(state.activeUtilityName);
+    return Object.assign({
+      name: state.activeName || "custom_circuit",
+      category: state.activeCategory || "custom",
+      utility_name: useUtility ? state.activeUtilityName : null,
+      use_utility_scale: useUtility,
+      qasm_text: qasmText,
+      baseline: el("cfgBaseline").value,
+      noise_mode: el("cfgNoiseMode").value,
+      config: readConfigFromUI()
+    }, customOverrides || {});
+  }
+
+  async function apiGet(url) {
+    const resp = await fetch(url);
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || ("HTTP " + resp.status));
+    return data;
+  }
+
+  async function apiPost(url, body) {
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || ("HTTP " + resp.status));
+    return data;
+  }
+
+  /* Render Left Circuit Explorer Tree */
+  function renderCircuitTree() {
+    if (!state.catalog) return;
+    const filter = (el("treeFilter").value || "").trim().toLowerCase();
+    const groupsMeta = [
+      { key: "utility", label: "Flagship Utility FTQC", open: true },
+      { key: "examples", label: "Bundled Examples", open: true },
+      { key: "qasmbench_small", label: "QASMBench Small (2–10 LQ)", open: false },
+      { key: "qasmbench_medium", label: "QASMBench Medium (11–27 LQ)", open: false },
+      { key: "qasmbench_large", label: "QASMBench Large (28+ LQ)", open: false }
+    ];
+
+    let html = "";
+    let totalShown = 0;
+    for (const gm of groupsMeta) {
+      const items = (state.catalog.groups[gm.key] || []).filter(it =>
+        !filter || it.name.toLowerCase().includes(filter) || it.id.toLowerCase().includes(filter)
+      );
+      totalShown += items.length;
+      if (filter && items.length === 0) continue;
+      const isClosed = (!filter && !gm.open) ? "closed" : "";
+      html += `<div class="tree-group ${isClosed}">
+        <div class="tree-group-hdr" onclick="this.parentElement.classList.toggle('closed')">
+          <span>${esc(gm.label)}</span>
+          <span class="mono">${items.length}</span>
+        </div>
+        <div class="tree-items">`;
+      for (const it of items) {
+        const sel = it.id === state.selectedCircuitId ? "selected" : "";
+        html += `<div class="tree-item ${sel}" data-cid="${esc(it.id)}" title="${esc(it.name)}">
+          <span>${esc(it.name)}</span>
+          <span class="tree-badge">${it.is_utility ? "FTQC" : ".qasm"}</span>
+        </div>`;
+      }
+      html += `</div></div>`;
+    }
+    el("circuitTree").innerHTML = html;
+    el("circuitCountLbl").textContent = String(totalShown);
+
+    el("circuitTree").querySelectorAll(".tree-item").forEach(node => {
+      node.addEventListener("click", () => {
+        loadCircuitById(node.getAttribute("data-cid"));
+      });
+    });
+  }
+
+  async function loadCircuitById(cid) {
+    hideError();
+    try {
+      let src;
+      if (state.offlineMode && window.__HETQ_OFFLINE_BOOTSTRAP__ && window.__HETQ_OFFLINE_BOOTSTRAP__.preloaded[cid]) {
+        const bundle = window.__HETQ_OFFLINE_BOOTSTRAP__.preloaded[cid];
+        src = bundle.source;
+        state.selectedCircuitId = src.id;
+        state.activeName = src.name;
+        state.activeCategory = src.category;
+        state.activeUtilityName = src.is_utility ? src.utility_name : null;
+        state.isEdited = false;
+        el("qasmEditorA").value = src.qasm_text;
+        state.cleanSourceHash = src.qasm_text.trim();
+        updateEditorChrome();
+        renderCircuitTree();
+        applyCompileResult(bundle.compiled);
+        return;
+      }
+
+      src = await apiGet("/api/circuit-source?id=" + encodeURIComponent(cid));
+      state.selectedCircuitId = src.id;
+      state.activeName = src.name;
+      state.activeCategory = src.category;
+      state.activeUtilityName = src.is_utility ? src.utility_name : null;
+      state.isEdited = false;
+      el("qasmEditorA").value = src.qasm_text;
+      state.cleanSourceHash = src.qasm_text.trim();
+      updateEditorChrome();
+      renderCircuitTree();
+      await runCompile();
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  function updateEditorChrome() {
+    updateGutter(el("qasmEditorA"), el("gutterA"), el("linesCountA"));
+    updateGutter(el("qasmEditorB"), el("gutterB"), null);
+    el("crumbText").textContent = `${state.activeCategory || "custom"} / ${state.activeName || "untitled"}`;
+    el("editorTabTitle").textContent = (state.activeName || "circuit").toLowerCase().replace(/[^a-z0-9_-]/g, "_") + ".qasm";
+    el("dirtyBadge").classList.toggle("visible", state.isEdited);
+  }
+
+  function showError(msg) {
+    const b = el("errorBanner");
+    b.textContent = "Compile Error: " + msg;
+    b.classList.add("visible");
+  }
+
+  function hideError() {
+    const b = el("errorBanner");
+    b.textContent = "";
+    b.classList.remove("visible");
+  }
+
+  async function runCompile() {
+    hideError();
+    if (state.offlineMode) {
+      showError("Live OpenQASM compilation requires running HetQ Studio via the executable or `hetq studio`.");
+      return;
+    }
+    const btn = el("btnCompile");
+    const prevTxt = btn.textContent;
+    btn.textContent = "Compiling...";
+    try {
+      const req = buildCompileRequest();
+      const res = await apiPost("/api/compile", req);
+      applyCompileResult(res, req);
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      btn.textContent = prevTxt;
+    }
+  }
+
+  function applyCompileResult(res, reqUsed) {
+    state.currentResult = res;
+    if (!state.snapshotA) {
+      state.snapshotA = res;
+      state.snapshotARequest = reqUsed || null;
+    }
+
+    const s = res.summary;
+    const cs = res.circuit_stats;
+    const p2 = res.pass2;
+
+    // Top 6 metrics
+    el("mLogical").textContent = fmtInt(cs.num_logical_qubits) + " LQ";
+    el("mGatesSub").textContent = `${fmtCompact(cs.total_gates)} gates · ${fmtCompact(cs.t_gate_count)} T`;
+
+    el("mDistance").textContent = cs.is_nisq_qec_subroutine ? "d = 1 (NISQ)" : `d = ${p2.surface_code_distance}`;
+    el("mCodeSub").textContent = `Spin ${p2.spin_cache_distance_x}×${p2.spin_cache_distance_z} · Gross d=${p2.gross_ram_distance}`;
+
+    el("mPhysQ").textContent = fmtInt(s.total_physical_qubits);
+    el("mPhysSub").textContent = `${s.overall_qubit_compression_ratio}× vs Mono (${fmtCompact(s.monolithic_surface_equivalent_qubits)})`;
+
+    el("mRuntime").textContent = fmtDuration(s.total_wall_clock_seconds);
+    el("mTimeSub").textContent = `${s.speedup_vs_passive}× vs Passive`;
+
+    el("mStv").textContent = fmtStv(s.space_time_volume_qubit_seconds);
+    el("mStvSub").textContent = s.baseline === "active_heterogeneous_hetq" ? "Active 4-Tier" : s.baseline;
+
+    el("mFidelity").textContent = fmtPct(s.estimated_survival_fidelity, 4);
+    el("mFidSub").textContent = p2.error_budget_satisfied ? "Target error satisfied" : "Below target budget";
+
+    // Status bar
+    el("statusParseMode").textContent = "Mode: " + (s.parse_mode === "utility_full_scale" ? "Utility Full-Scale" : "OpenQASM DAG");
+    el("statusLatency").textContent = `Compile: ${res.compile_ms} ms`;
+    el("statusSv").textContent = s.statevector_fidelity !== null && s.statevector_fidelity !== undefined
+      ? `SV Equiv: ${Number(s.statevector_fidelity).toFixed(6)}`
+      : `Depth: ${fmtCompact(cs.circuit_depth)}`;
+
+    renderCircuitWires(res);
+    renderChipComparisons(res);
+    renderPassInspector(res);
+    renderQecGeometry(res);
+    renderAblations(res);
+    renderDiffInspector();
+    renderJsonAndCli(res);
+  }
+
+  /* 1. Render Scheduled Quantum Circuit Wire Diagram (SVG) */
+  function renderCircuitWires(res) {
+    const cs = res.circuit_stats;
+    const p1 = res.pass1;
+    const nodes = p1.wire_nodes || [];
+    const zoom = Number(el("wireZoom").value || 1);
+
+    el("wireMetaLbl").textContent = p1.wire_nodes_truncated
+      ? `Showing first ${nodes.length} of ${fmtInt(p1.total_scheduled_nodes)} structural DAG ops`
+      : `${nodes.length} scheduled DAG ops`;
+
+    if (nodes.length === 0) {
+      el("wireCanvas").innerHTML = `<div style="color:var(--fg-muted); padding:10px;">No quantum gate operations in circuit.</div>`;
+      return;
+    }
+
+    // Collect distinct wires touched in displayed nodes (capped to 28 wires for clean diagram readability)
+    const wireSet = new Set();
+    for (const n of nodes) {
+      for (const q of n.qubits) {
+        if (wireSet.size < 28) wireSet.add(q);
+      }
+    }
+    const wires = Array.from(wireSet).sort((a, b) => a - b);
+    const wireRow = new Map();
+    wires.forEach((q, idx) => wireRow.set(q, idx));
+
+    const tierMap = new Map();
+    (p1.qubit_residency || []).forEach(r => tierMap.set(r.qubit, r.tier));
+
+    // Pack gates into visual columns without overlapping wire spans
+    const cols = [];
+    for (const g of nodes) {
+      const visQs = g.qubits.filter(q => wireRow.has(q));
+      if (visQs.length === 0) continue;
+      const rMin = Math.min(...visQs.map(q => wireRow.get(q)));
+      const rMax = Math.max(...visQs.map(q => wireRow.get(q)));
+      let placed = false;
+      for (let c = Math.max(0, cols.length - 6); c < cols.length; c++) {
+        let conflict = false;
+        for (let r = rMin; r <= rMax; r++) {
+          if (cols[c].usedRows.has(r)) { conflict = true; break; }
+        }
+        if (!conflict) {
+          for (let r = rMin; r <= rMax; r++) cols[c].usedRows.add(r);
+          cols[c].gates.push(g);
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        const usedRows = new Set();
+        for (let r = rMin; r <= rMax; r++) usedRows.add(r);
+        cols.push({ usedRows, gates: [g] });
+      }
+      if (cols.length >= 90) break;
+    }
+
+    const leftPad = 104;
+    const rowH = 26;
+    const colW = 38;
+    const svgW = Math.max(520, leftPad + cols.length * colW + 30);
+    const svgH = Math.max(90, wires.length * rowH + 24);
+
+    function tierColor(tier, isPim, isAdder) {
+      if (isPim || tier === "gross_qldpc_ram") return "var(--tier-ram)";
+      if (isAdder || tier === "adder_asic") return "var(--tier-adder)";
+      if (tier === "compressed_spin_l1_cache") return "var(--tier-spin)";
+      return "var(--tier-cpu)";
+    }
+
+    function shortTierTag(tier) {
+      if (tier === "superconducting_cpu") return "CPU";
+      if (tier === "adder_asic") return "ADD";
+      if (tier === "compressed_spin_l1_cache") return "L1";
+      if (tier === "gross_qldpc_ram") return "RAM";
+      if (tier === "deep_spin_cold_storage") return "L3";
+      return "CPU";
+    }
+
+    let svg = `<svg width="${Math.round(svgW * zoom)}" height="${Math.round(svgH * zoom)}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--font-mono);">`;
+
+    // Qubit horizontal wires + left labels
+    wires.forEach((q, idx) => {
+      const y = 16 + idx * rowH;
+      const tName = tierMap.get(q) || "superconducting_cpu";
+      const tCol = tierColor(tName, false, false);
+      svg += `<line x1="${leftPad - 8}" y1="${y}" x2="${svgW - 14}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+      svg += `<text x="6" y="${y + 4}" font-size="11" fill="var(--fg)">q[${q}]</text>`;
+      svg += `<rect x="56" y="${y - 8}" width="34" height="15" rx="2" fill="var(--bg-panel)" stroke="${tCol}" stroke-width="1"/>`;
+      svg += `<text x="73" y="${y + 3}" font-size="9.5" text-anchor="middle" fill="${tCol}" font-weight="600">${shortTierTag(tName)}</text>`;
+    });
+
+    // Gate columns
+    cols.forEach((col, cIdx) => {
+      const x = leftPad + cIdx * colW + 16;
+      for (const g of col.gates) {
+        const visQs = g.qubits.filter(q => wireRow.has(q));
+        const colStroke = tierColor(g.tier, g.is_pim, g.is_adder);
+        const op = g.op;
+
+        if (visQs.length >= 2) {
+          const ys = visQs.map(q => 16 + wireRow.get(q) * rowH);
+          const yMin = Math.min(...ys);
+          const yMax = Math.max(...ys);
+          svg += `<line x1="${x}" y1="${yMin}" x2="${x}" y2="${yMax}" stroke="${colStroke}" stroke-width="1.6"/>`;
+
+          if (op === "CX" || op === "CCX" || op === "RCCX") {
+            const targetQ = visQs[visQs.length - 1];
+            const ty = 16 + wireRow.get(targetQ) * rowH;
+            for (let i = 0; i < visQs.length - 1; i++) {
+              const cy = 16 + wireRow.get(visQs[i]) * rowH;
+              svg += `<circle cx="${x}" cy="${cy}" r="3.6" fill="${colStroke}"/>`;
+            }
+            svg += `<circle cx="${x}" cy="${ty}" r="7.5" fill="var(--bg-app)" stroke="${colStroke}" stroke-width="1.5"/>`;
+            svg += `<line x1="${x - 5}" y1="${ty}" x2="${x + 5}" y2="${ty}" stroke="${colStroke}" stroke-width="1.3"/>`;
+            svg += `<line x1="${x}" y1="${ty - 5}" x2="${x}" y2="${ty + 5}" stroke="${colStroke}" stroke-width="1.3"/>`;
+          } else if (op === "CZ") {
+            for (const q of visQs) {
+              const cy = 16 + wireRow.get(q) * rowH;
+              svg += `<circle cx="${x}" cy="${cy}" r="4" fill="${colStroke}"/>`;
+            }
+          } else if (op === "SWAP") {
+            for (const q of visQs) {
+              const cy = 16 + wireRow.get(q) * rowH;
+              svg += `<path d="M${x-4},${cy-4} L${x+4},${cy+4} M${x+4},${cy-4} L${x-4},${cy+4}" stroke="${colStroke}" stroke-width="1.5"/>`;
+            }
+          } else {
+            const ty = 16 + wireRow.get(visQs[visQs.length - 1]) * rowH;
+            const cy = 16 + wireRow.get(visQs[0]) * rowH;
+            svg += `<circle cx="${x}" cy="${cy}" r="3.6" fill="${colStroke}"/>`;
+            svg += `<rect x="${x - 12}" y="${ty - 9}" width="24" height="18" rx="2" fill="var(--bg-app)" stroke="${colStroke}" stroke-width="1.3"/>`;
+            svg += `<text x="${x}" y="${ty + 3.5}" font-size="9" text-anchor="middle" fill="var(--fg)" font-weight="600">${esc(op.slice(0, 3))}</text>`;
+          }
+        } else if (visQs.length === 1) {
+          const y = 16 + wireRow.get(visQs[0]) * rowH;
+          const lbl = op.length > 3 ? op.slice(0, 3) : op;
+          svg += `<rect x="${x - 11}" y="${y - 9}" width="22" height="18" rx="2" fill="var(--bg-panel)" stroke="${colStroke}" stroke-width="1.2"/>`;
+          svg += `<text x="${x}" y="${y + 3.5}" font-size="9.5" text-anchor="middle" fill="var(--fg)" font-weight="600">${esc(lbl)}</text>`;
+        }
+      }
+    });
+
+    svg += `</svg>`;
+    el("wireCanvas").innerHTML = svg;
+  }
+
+  /* 2. Render 6-Chip Architecture Comparison & 4-Mode Matrix */
+  function renderChipComparisons(res) {
+    const chips = res.chip_comparisons || [];
+    el("chipsModeMeta").textContent = res.summary.noise_mode;
+
+    let tbl = `<div style="overflow-x:auto;"><table class="data-table">
+      <thead>
+        <tr>
+          <th>Architecture</th>
+          <th class="num">d</th>
+          <th class="num">Qubits</th>
+          <th class="num">Runtime</th>
+          <th class="num">Space-Time</th>
+          <th class="num">Fidelity</th>
+          <th class="num">vs. HetQ</th>
+        </tr>
+      </thead><tbody>`;
+
+    for (const c of chips) {
+      const isActive = c.baseline_id === res.summary.baseline;
+      const ratioTxt = c.baseline_id === "active_heterogeneous_hetq"
+        ? `<span class="tag ok">1.00× Ref</span>`
+        : `<span class="mono">${c.qubit_ratio_vs_hetq}×Q · ${c.time_ratio_vs_hetq}×t</span>`;
+      tbl += `<tr class="${isActive ? "row-highlight" : ""}">
+        <td>
+          <div>${esc(c.short_name)}</div>
+          <div style="font-size:10.5px; color:var(--fg-muted);">${esc(c.modality)}</div>
+        </td>
+        <td class="num">${c.code_distance}</td>
+        <td class="num">${fmtInt(c.total_physical_qubits)}</td>
+        <td class="num">${fmtDuration(c.wall_clock_seconds)}</td>
+        <td class="num">${fmtStv(c.space_time_volume_qubit_seconds)}</td>
+        <td class="num">${fmtPct(c.logical_survival_fidelity, 4)}</td>
+        <td class="num">${ratioTxt}</td>
+      </tr>`;
+    }
+    tbl += `</tbody></table></div>`;
+    el("chipTableWrap").innerHTML = tbl;
+
+    // Log-scaled clean horizontal comparison bars
+    const maxLogQ = Math.max(...chips.map(c => Math.log10(Math.max(10, c.total_physical_qubits))));
+    const maxLogT = Math.max(...chips.map(c => Math.log10(Math.max(1, c.wall_clock_time_us))));
+
+    let bars = `<div class="bar-list">`;
+    for (const c of chips) {
+      const wQ = Math.max(6, Math.round((Math.log10(Math.max(10, c.total_physical_qubits)) / maxLogQ) * 100));
+      const isHetq = c.baseline_id === "active_heterogeneous_hetq";
+      bars += `<div class="bar-row">
+        <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(c.short_name)}</span>
+        <div class="bar-track"><div class="bar-fill ${isHetq ? "primary" : ""}" style="width:${wQ}%;"></div></div>
+        <span class="num">${fmtInt(c.total_physical_qubits)} Q</span>
+      </div>`;
+    }
+    bars += `</div>`;
+    el("chipBarsWrap").innerHTML = bars;
+
+    // 4-Mode Fidelity Matrix
+    const fm = res.four_mode_matrix || {};
+    let mTbl = `<table class="data-table">
+      <thead>
+        <tr>
+          <th>Architecture</th>
+          <th class="num">Noiseless</th>
+          <th class="num">Raw (No QEC)</th>
+          <th class="num">Fixed Uniform QEC</th>
+          <th class="num">Adaptive QEC</th>
+        </tr>
+      </thead><tbody>`;
+    for (const c of chips) {
+      const row = fm[c.baseline_id] || {};
+      const fNoiseless = row.noiseless ? fmtPct(row.noiseless.logical_survival_fidelity, 2) : "--";
+      const fRaw = row.physical_noise_no_qec ? fmtPct(row.physical_noise_no_qec.logical_survival_fidelity, 2) : "--";
+      const fFixed = row.fixed_uniform_qec ? fmtPct(row.fixed_uniform_qec.logical_survival_fidelity, 3) : "--";
+      const fAdap = row.adaptive_heterogeneous_qec ? fmtPct(row.adaptive_heterogeneous_qec.logical_survival_fidelity, 4) : "--";
+      mTbl += `<tr>
+        <td>${esc(c.short_name)}</td>
+        <td class="num">${fNoiseless}</td>
+        <td class="num">${fRaw}</td>
+        <td class="num">${fFixed}</td>
+        <td class="num" style="font-weight:600;">${fAdap}</td>
+      </tr>`;
+    }
+    mTbl += `</tbody></table>`;
+    el("fourModeWrap").innerHTML = mTbl;
+  }
+
+  /* 3. Render A/B Diff Inspector */
+  function renderDiffInspector() {
+    const a = state.snapshotA;
+    const b = state.currentResult;
+    if (!a || !b) {
+      el("diffContentWrap").innerHTML = `<div style="color:var(--fg-muted);">Compile a circuit to initialize Snapshot A &amp; Snapshot B.</div>`;
+      return;
+    }
+
+    const as = a.summary, bs = b.summary;
+    const ac = a.circuit_stats, bc = b.circuit_stats;
+    const ap2 = a.pass2, bp2 = b.pass2;
+
+    function deltaCell(valA, valB, lowerIsBetter, fmtFn) {
+      const diff = valB - valA;
+      if (Math.abs(diff) < 1e-12) return `<span class="tag">0 (unchanged)</span>`;
+      const ratio = valA > 0 ? (valB / valA) : 1;
+      const improved = lowerIsBetter ? (diff < 0) : (diff > 0);
+      const cls = improved ? "ok" : "err";
+      const sign = diff > 0 ? "+" : "";
+      const pct = valA > 0 ? ` (${sign}${((valB - valA) / valA * 100).toFixed(1)}%)` : "";
+      return `<span class="tag ${cls}">${sign}${fmtFn(diff)}${pct} · ${ratio.toFixed(2)}×</span>`;
+    }
+
+    let html = `
+      <div class="kv-grid">
+        <div class="kv-box">
+          <div class="kv-k">Snapshot A (Pinned Reference)</div>
+          <div class="kv-v">${esc(ac.name)}</div>
+          <div style="font-size:11px; color:var(--fg-muted);" class="mono">${esc(as.baseline)} · ${esc(as.noise_mode)}</div>
+        </div>
+        <div class="kv-box">
+          <div class="kv-k">Snapshot B (Current Active)</div>
+          <div class="kv-v">${esc(bc.name)}</div>
+          <div style="font-size:11px; color:var(--fg-muted);" class="mono">${esc(bs.baseline)} · ${esc(bs.noise_mode)}</div>
+        </div>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th class="num">Snapshot A</th>
+            <th class="num">Snapshot B</th>
+            <th class="num">Difference (B vs A)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Logical Qubits</td>
+            <td class="num">${fmtInt(ac.num_logical_qubits)}</td>
+            <td class="num">${fmtInt(bc.num_logical_qubits)}</td>
+            <td class="num">${deltaCell(ac.num_logical_qubits, bc.num_logical_qubits, true, fmtInt)}</td>
+          </tr>
+          <tr>
+            <td>Total Circuit Gates</td>
+            <td class="num">${fmtCompact(ac.total_gates)}</td>
+            <td class="num">${fmtCompact(bc.total_gates)}</td>
+            <td class="num">${deltaCell(ac.total_gates, bc.total_gates, true, fmtCompact)}</td>
+          </tr>
+          <tr>
+            <td>Non-Clifford T Gates</td>
+            <td class="num">${fmtCompact(ac.t_gate_count)}</td>
+            <td class="num">${fmtCompact(bc.t_gate_count)}</td>
+            <td class="num">${deltaCell(ac.t_gate_count, bc.t_gate_count, true, fmtCompact)}</td>
+          </tr>
+          <tr>
+            <td>Surface Code Distance d</td>
+            <td class="num">${as.surface_code_distance}</td>
+            <td class="num">${bs.surface_code_distance}</td>
+            <td class="num">${deltaCell(as.surface_code_distance, bs.surface_code_distance, true, fmtInt)}</td>
+          </tr>
+          <tr class="row-highlight">
+            <td>Total Physical Qubits</td>
+            <td class="num">${fmtInt(as.total_physical_qubits)}</td>
+            <td class="num">${fmtInt(bs.total_physical_qubits)}</td>
+            <td class="num">${deltaCell(as.total_physical_qubits, bs.total_physical_qubits, true, fmtInt)}</td>
+          </tr>
+          <tr class="row-highlight">
+            <td>Wall-Clock Runtime</td>
+            <td class="num">${fmtDuration(as.total_wall_clock_seconds)}</td>
+            <td class="num">${fmtDuration(bs.total_wall_clock_seconds)}</td>
+            <td class="num">${deltaCell(as.total_wall_clock_seconds, bs.total_wall_clock_seconds, true, s => fmtDuration(Math.abs(s)))}</td>
+          </tr>
+          <tr>
+            <td>Space-Time Volume</td>
+            <td class="num">${fmtStv(as.space_time_volume_qubit_seconds)}</td>
+            <td class="num">${fmtStv(bs.space_time_volume_qubit_seconds)}</td>
+            <td class="num">${deltaCell(as.space_time_volume_qubit_seconds, bs.space_time_volume_qubit_seconds, true, v => fmtStv(Math.abs(v)))}</td>
+          </tr>
+          <tr>
+            <td>Logical Survival Fidelity</td>
+            <td class="num">${fmtPct(as.estimated_survival_fidelity, 4)}</td>
+            <td class="num">${fmtPct(bs.estimated_survival_fidelity, 4)}</td>
+            <td class="num">${deltaCell(as.estimated_survival_fidelity, bs.estimated_survival_fidelity, false, v => (v * 100).toFixed(4) + "%")}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sec-hdr"><span class="sec-title">Per-Tier Physical Qubit Breakdown Diff</span></div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Hardware Tier</th><th class="num">Snapshot A</th><th class="num">Snapshot B</th><th class="num">&Delta; Qubits</th></tr>
+        </thead>
+        <tbody>`;
+
+    const tierRows = [
+      ["L0 Superconducting CPU", "cpu_physical_qubits"],
+      ["Dedicated Adder ASIC", "adder_asic_physical_qubits"],
+      ["Magic-State Factories", "magic_factory_physical_qubits"],
+      ["L1 Spin-Strip Cache", "l1_spin_cache_physical_qubits"],
+      ["L2 Gross qLDPC RAM", "gross_ram_physical_qubits"],
+      ["Cross-Code Shadow Adapters", "shadow_adapter_physical_qubits"],
+      ["L3 Cold Optical Spin", "cold_storage_physical_qubits"]
+    ];
+    for (const [label, key] of tierRows) {
+      const va = Number(ap2[key] || 0);
+      const vb = Number(bp2[key] || 0);
+      const d = vb - va;
+      const sign = d > 0 ? "+" : "";
+      html += `<tr>
+        <td>${label}</td>
+        <td class="num">${fmtInt(va)}</td>
+        <td class="num">${fmtInt(vb)}</td>
+        <td class="num">${d === 0 ? "0" : sign + fmtInt(d)}</td>
+      </tr>`;
+    }
+    html += `</tbody></table>`;
+    el("diffContentWrap").innerHTML = html;
+  }
+
+  /* 4. Render 4 Compiler Passes (P1-P4) */
+  function renderPassInspector(res) {
+    const p1 = res.pass1, p2 = res.pass2, p3 = res.pass3, p4 = res.pass4;
+    const tab = state.activePassTab;
+    let html = "";
+
+    if (tab === "p1") {
+      html = `
+        <div class="kv-grid">
+          <div class="kv-box"><div class="kv-k">CPU Active Qubits</div><div class="kv-v">${fmtInt(p1.cpu_active_qubits)} LQ</div></div>
+          <div class="kv-box"><div class="kv-k">Adder ASIC Qubits</div><div class="kv-v">${fmtInt(p1.adder_asic_qubits)} LQ</div></div>
+          <div class="kv-box"><div class="kv-k">L1 Spin Cache Qubits</div><div class="kv-v">${fmtInt(p1.l1_spin_cache_qubits)} LQ</div></div>
+          <div class="kv-box"><div class="kv-k">L2 Gross RAM Qubits</div><div class="kv-v">${fmtInt(p1.gross_ram_qubits)} LQ</div></div>
+          <div class="kv-box"><div class="kv-k">In-Memory PIM Gates</div><div class="kv-v">${fmtCompact(p1.in_memory_pim_gate_count)} (${(p1.pim_offload_fraction * 100).toFixed(1)}%)</div></div>
+          <div class="kv-box"><div class="kv-k">Shift / Pivot CNOTs</div><div class="kv-v">${fmtCompact(p1.in_memory_shift_gate_count)} / ${fmtCompact(p1.in_memory_pivot_gate_count)}</div></div>
+          <div class="kv-box"><div class="kv-k">Cat-Entangler Packets</div><div class="kv-v">${fmtCompact(p1.cat_entangler_packets)} (${fmtCompact(p1.epr_pairs_saved_by_cat_entangler)} saved)</div></div>
+          <div class="kv-box"><div class="kv-k">RAM &harr; CPU Transfers</div><div class="kv-v">${fmtCompact(p1.cross_tier_transfers_ram_to_cpu)}</div></div>
+        </div>
+        <div class="sec-hdr"><span class="sec-title">Per-Qubit Tier Residency &amp; Idle Liveness</span><span class="sec-meta">Showing up to 128 logical wires</span></div>
+        <table class="data-table">
+          <thead><tr><th>Logical Wire</th><th>Assigned Tier</th><th class="num">Gross Module</th><th class="num">Active Gates</th><th class="num">Max Idle Layers</th></tr></thead>
+          <tbody>`;
+      for (const r of (p1.qubit_residency || []).slice(0, 64)) {
+        html += `<tr>
+          <td class="mono">q[${r.qubit}]</td>
+          <td class="mono">${esc(r.tier)}</td>
+          <td class="num">${r.gross_module !== null && r.gross_module !== undefined ? r.gross_module : "-"}</td>
+          <td class="num">${fmtInt(r.active_gates)}</td>
+          <td class="num">${fmtInt(r.max_idle_layers)}</td>
+        </tr>`;
+      }
+      html += `</tbody></table>`;
+    } else if (tab === "p2") {
+      const errs = p2.expected_tier_logical_errors || {};
+      html = `
+        <div class="kv-grid">
+          <div class="kv-box"><div class="kv-k">L0 Surface Distance</div><div class="kv-v">d = ${p2.surface_code_distance}</div></div>
+          <div class="kv-box"><div class="kv-k">L1 Spin Strip</div><div class="kv-v">(${p2.spin_cache_distance_x}, ${p2.spin_cache_distance_z})</div></div>
+          <div class="kv-box"><div class="kv-k">L2 Gross Modules</div><div class="kv-v">${fmtInt(p2.gross_ram_modules)} &times; [[144,12,12]]</div></div>
+          <div class="kv-box"><div class="kv-k">L1 Qubits Saved</div><div class="kv-v">${fmtInt(p2.l1_spin_cache_qubits_saved)} modes</div></div>
+        </div>
+        <div class="sec-hdr"><span class="sec-title">Physical Qubit &amp; Error Budget Ledger</span><span class="sec-meta">Total Expected Error: ${p2.total_expected_logical_error}</span></div>
+        <table class="data-table">
+          <thead><tr><th>Hardware Tier</th><th>Native QEC Code</th><th class="num">Physical Qubits</th><th class="num">Share</th><th class="num">Expected Logical Error</th></tr></thead>
+          <tbody>`;
+      const tot = Math.max(1, p2.total_physical_qubits);
+      const rows = [
+        ["L0 Superconducting CPU", `Rotated Surface (d=${p2.surface_code_distance})`, p2.cpu_physical_qubits, errs.cpu_and_adder_surface],
+        ["Dedicated Adder ASIC", `Rotated Surface (d=${p2.surface_code_distance})`, p2.adder_asic_physical_qubits, 0],
+        ["Magic-State Factories", `Cultivated (${p2.num_magic_state_factories} units)`, p2.magic_factory_physical_qubits, errs.cultivated_magic_factory],
+        ["L1 Rare-Earth Spin Cache", `171Yb3+ (${p2.spin_cache_distance_x}×${p2.spin_cache_distance_z})`, p2.l1_spin_cache_physical_qubits, errs.l1_spin_cache],
+        ["L2 Gross qLDPC RAM", `${p2.gross_ram_code_name} (d=${p2.gross_ram_distance})`, p2.gross_ram_physical_qubits, errs.gross_qldpc_ram],
+        ["Cross-Code Adapters", `${p2.num_shadow_patches} Shadow Patches`, p2.shadow_adapter_physical_qubits, errs.cross_code_buses],
+        ["L3 Cold Spin Storage", `151Eu3+ ZEFOZ`, p2.cold_storage_physical_qubits, errs.cold_spin_storage]
+      ];
+      for (const [tName, codeStr, qCnt, errVal] of rows) {
+        html += `<tr>
+          <td>${tName}</td>
+          <td class="mono">${esc(codeStr)}</td>
+          <td class="num">${fmtInt(qCnt)}</td>
+          <td class="num">${((qCnt / tot) * 100).toFixed(1)}%</td>
+          <td class="num">${errVal ? Number(errVal).toExponential(2) : "0.00e+0"}</td>
+        </tr>`;
+      }
+      html += `<tr class="row-highlight">
+        <td>Total Machine Footprint</td>
+        <td class="mono">${p2.error_budget_satisfied ? "Budget Satisfied" : "Exceeds Budget"}</td>
+        <td class="num">${fmtInt(p2.total_physical_qubits)}</td>
+        <td class="num">100.0%</td>
+        <td class="num">${Number(p2.total_expected_logical_error).toExponential(2)}</td>
+      </tr></tbody></table>`;
+      if (p2.solver_rationale) {
+        html += `<div style="font-size:11.5px; color:var(--fg-secondary); padding:6px 8px; background:var(--bg-panel); border:1px solid var(--border-subtle); border-radius:3px;" class="mono">${esc(p2.solver_rationale)}</div>`;
+      }
+    } else if (tab === "p3") {
+      const bp = p3.bell_prefetch_schedule || {};
+      const pim = p3.pim_schedule || {};
+      html = `
+        <div class="kv-grid">
+          <div class="kv-box"><div class="kv-k">Bell Prefetch Hit Rate</div><div class="kv-v">${fmtPct(bp.prefetch_hit_rate, 2)}</div></div>
+          <div class="kv-box"><div class="kv-k">Transfer Speedup</div><div class="kv-v">${Number(bp.transfer_speedup_factor || 1).toFixed(2)}&times;</div></div>
+          <div class="kv-box"><div class="kv-k">Bus Traffic Reduction</div><div class="kv-v">${fmtPct(pim.bus_traffic_reduction_fraction, 2)}</div></div>
+          <div class="kv-box"><div class="kv-k">Effective Core Speedup</div><div class="kv-v">${Number(pim.effective_cpu_core_speedup || 1).toFixed(2)}&times;</div></div>
+          <div class="kv-box"><div class="kv-k">8-Core Wall-Clock</div><div class="kv-v">${fmtDuration(p3.total_wall_clock_seconds)}</div></div>
+          <div class="kv-box"><div class="kv-k">1-Unit Serial Time</div><div class="kv-v">${p3.literature_single_alu_days > 0 ? p3.literature_single_alu_days.toFixed(3) + " days" : fmtDuration(p3.total_wall_clock_seconds)}</div></div>
+        </div>
+        <div class="sec-hdr"><span class="sec-title">6-Lane Hardware Bus &amp; Async Bell Prefetch Gantt Timeline</span></div>
+        <div class="svg-panel">${buildGanttSvg(p3.gantt_events || [])}</div>`;
+    } else {
+      html = `
+        <div class="kv-grid">
+          <div class="kv-box"><div class="kv-k">Symplectic Frame Updates</div><div class="kv-v">${fmtCompact(p4.total_frame_updates)}</div></div>
+          <div class="kv-box"><div class="kv-k">Non-Clifford Flushes</div><div class="kv-v">${fmtCompact(p4.non_clifford_synchronization_flushes)}</div></div>
+          <div class="kv-box"><div class="kv-k">Active S-Fixups</div><div class="kv-v">${fmtCompact(p4.active_s_fixups_triggered)}</div></div>
+          <div class="kv-box"><div class="kv-k">Readout Corrections</div><div class="kv-v">${fmtCompact(p4.readout_bitflip_corrections)}</div></div>
+        </div>
+        <div class="sec-hdr"><span class="sec-title">Per-Qubit Symplectic F2 Pauli Frame &amp; Survival</span></div>
+        <table class="data-table">
+          <thead><tr><th>Qubit</th><th>Tier</th><th>QEC Patch</th><th class="num">Frame (x, z)</th><th class="num">Err X</th><th class="num">Err Z</th><th class="num">Fidelity</th></tr></thead>
+          <tbody>`;
+      for (const q of (p4.qubit_states || []).slice(0, 64)) {
+        html += `<tr>
+          <td class="mono">q[${q.qubit_index}]</td>
+          <td class="mono">${esc(q.assigned_tier)}</td>
+          <td class="mono">${esc(q.patch_dimensions)}</td>
+          <td class="num">(${q.pauli_x_frame_bit}, ${q.pauli_z_frame_bit})</td>
+          <td class="num">${Number(q.logical_error_x).toExponential(2)}</td>
+          <td class="num">${Number(q.logical_error_z).toExponential(2)}</td>
+          <td class="num">${fmtPct(q.survival_fidelity, 4)}</td>
+        </tr>`;
+      }
+      html += `</tbody></table>`;
+    }
+    el("passDetailWrap").innerHTML = html;
+  }
+
+  function buildGanttSvg(events) {
+    if (!events || events.length === 0) {
+      return `<div style="color:var(--fg-muted); font-size:12px;">No cross-tier bus events scheduled.</div>`;
+    }
+    const lanes = [
+      "Superconducting_CPU",
+      "Adder_ASIC_Core",
+      "Bus1_OnChipPlanarSuperconducting",
+      "Bus2_6p42GHzMicrowaveCavityResonator",
+      "Bus3_CryogenicCoaxialCrossCodeBus",
+      "Gross_qLDPC_RAM_PIM"
+    ];
+    const laneShort = {
+      "Superconducting_CPU": "L0 SC CPU",
+      "Adder_ASIC_Core": "Adder ASIC",
+      "Bus1_OnChipPlanarSuperconducting": "Bus 1 (Bump)",
+      "Bus2_6p42GHzMicrowaveCavityResonator": "Bus 2 (Cavity)",
+      "Bus3_CryogenicCoaxialCrossCodeBus": "Bus 3 (Bell)",
+      "Gross_qLDPC_RAM_PIM": "L2 Gross PIM"
+    };
+    const maxEnd = Math.max(1e-3, ...events.map(e => Number(e.end_time_us || 0)));
+    const W = 680, left = 115, rowH = 26, H = lanes.length * rowH + 28;
+    let svg = `<svg width="100%" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--font-mono);">`;
+    lanes.forEach((ln, idx) => {
+      const y = 14 + idx * rowH;
+      svg += `<line x1="${left}" y1="${y + 8}" x2="${W - 14}" y2="${y + 8}" stroke="var(--border-subtle)" stroke-width="1"/>`;
+      svg += `<text x="4" y="${y + 11}" font-size="10" fill="var(--fg-secondary)">${laneShort[ln] || ln}</text>`;
+    });
+    for (const ev of events) {
+      const rIdx = Math.max(0, lanes.indexOf(ev.bus_or_tier));
+      const y = 14 + rIdx * rowH;
+      const x1 = left + ((Number(ev.start_time_us) / maxEnd) * (W - left - 18));
+      const x2 = left + ((Number(ev.end_time_us) / maxEnd) * (W - left - 18));
+      const bw = Math.max(4, x2 - x1);
+      const fill = ev.is_background_prefetch ? "var(--tier-spin)" : (ev.bus_or_tier === "Gross_qLDPC_RAM_PIM" ? "var(--tier-ram)" : "var(--accent)");
+      svg += `<rect x="${x1.toFixed(1)}" y="${y}" width="${bw.toFixed(1)}" height="15" rx="2" fill="${fill}" opacity="0.82"><title>${esc(ev.operation_label)} (${ev.start_time_us.toFixed(2)}–${ev.end_time_us.toFixed(2)} us)</title></rect>`;
+    }
+    svg += `<text x="${left}" y="${H - 4}" font-size="9.5" fill="var(--fg-muted)">0.0 us</text>`;
+    svg += `<text x="${W - 16}" y="${H - 4}" font-size="9.5" text-anchor="end" fill="var(--fg-muted)">${maxEnd.toFixed(2)} us window</text>`;
+    svg += `</svg>`;
+    return svg;
+  }
+
+  /* 5. Render QEC Lattice Geometry SVGs */
+  function renderQecGeometry(res) {
+    const p2 = res.pass2;
+    const d = Math.max(3, p2.surface_code_distance);
+    const dx = Math.max(1, p2.spin_cache_distance_x);
+    const dz = Math.max(3, p2.spin_cache_distance_z);
+    el("qecGeoMeta").textContent = `L0 d=${d} (${2*d*d-1} Q/LQ) · L1 ${dx}×${dz} (${2*dx*dz-1} Q/LQ) · L2 [[144,12,12]] (288 Q / 11 data LQ)`;
+
+    const dVis = Math.min(d, 9);
+    const dzVis = Math.min(dz, 11);
+    const cell = 13;
+
+    // Surface patch SVG
+    let surfSvg = `<svg width="175" height="155" viewBox="0 0 175 155" xmlns="http://www.w3.org/2000/svg">`;
+    for (let r = 0; r < dVis; r++) {
+      for (let c = 0; c < dVis; c++) {
+        const x = 18 + c * cell, y = 16 + r * cell;
+        surfSvg += `<circle cx="${x}" cy="${y}" r="3.2" fill="var(--tier-cpu)"/>`;
+        if (r < dVis - 1 && c < dVis - 1) {
+          const synColor = (r + c) % 2 === 0 ? "var(--fg-muted)" : "var(--tier-adder)";
+          surfSvg += `<rect x="${x + cell/2 - 2}" y="${y + cell/2 - 2}" width="4" height="4" fill="${synColor}"/>`;
+        }
+      }
+    }
+    surfSvg += `<text x="18" y="146" font-size="10" font-family="var(--font-mono)" fill="var(--fg-secondary)">Rotated Surface (${d}×${d})</text></svg>`;
+
+    // Spin Strip SVG
+    let spinSvg = `<svg width="205" height="155" viewBox="0 0 205 155" xmlns="http://www.w3.org/2000/svg">`;
+    const dxVis = Math.min(dx, 5);
+    for (let r = 0; r < dxVis; r++) {
+      for (let c = 0; c < dzVis; c++) {
+        const x = 16 + c * 15, y = 48 + r * 16;
+        spinSvg += `<circle cx="${x}" cy="${y}" r="3.4" fill="var(--tier-spin)"/>`;
+        if (c < dzVis - 1) {
+          spinSvg += `<line x1="${x+3.5}" y1="${y}" x2="${x+11.5}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+        }
+      }
+    }
+    spinSvg += `<text x="16" y="146" font-size="10" font-family="var(--font-mono)" fill="var(--fg-secondary)">171Yb3+ Spin Strip (${dx}×${dz})</text></svg>`;
+
+    // Gross [[144,12,12]] Bivariate Bicycle Torus SVG
+    let grossSvg = `<svg width="230" height="155" viewBox="0 0 230 155" xmlns="http://www.w3.org/2000/svg">`;
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 12; c++) {
+        const x = 16 + c * 16, y = 20 + r * 17;
+        grossSvg += `<circle cx="${x}" cy="${y}" r="2.8" fill="var(--tier-ram)"/>`;
+        grossSvg += `<circle cx="${x + 5}" cy="${y + 5}" r="2.1" fill="var(--fg-muted)"/>`;
+      }
+    }
+    grossSvg += `<path d="M16,20 Q96,4 176,20" fill="none" stroke="var(--tier-ram)" stroke-width="1.1" stroke-dasharray="3,2"/>`;
+    grossSvg += `<text x="16" y="146" font-size="10" font-family="var(--font-mono)" fill="var(--fg-secondary)">Gross [[144,12,12]] Torus (${p2.gross_ram_modules} mod)</text></svg>`;
+
+    el("qecGeoWrap").innerHTML = `
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+        <div class="svg-panel">${surfSvg}</div>
+        <div class="svg-panel">${spinSvg}</div>
+        <div class="svg-panel">${grossSvg}</div>
+      </div>`;
+  }
+
+  /* 6. Render Live Component Ablations (A0-A4) */
+  function renderAblations(res) {
+    const abls = res.ablations || [];
+    el("ablCircuitMeta").textContent = res.circuit_stats.name;
+    let tbl = `<table class="data-table">
+      <thead>
+        <tr>
+          <th>Variant</th>
+          <th class="num">Physical Qubits</th>
+          <th class="num">Runtime</th>
+          <th class="num">Fidelity</th>
+          <th class="num">Qubit Penalty</th>
+          <th class="num">Time Slowdown</th>
+        </tr>
+      </thead><tbody>`;
+    for (const a of abls) {
+      const isBase = a.ablation_id.startsWith("A0");
+      tbl += `<tr class="${isBase ? "row-highlight" : ""}">
+        <td>${esc(a.ablation_name)}</td>
+        <td class="num">${fmtInt(a.total_physical_qubits)}</td>
+        <td class="num">${fmtDuration(a.wall_clock_seconds)}</td>
+        <td class="num">${fmtPct(a.logical_survival_fidelity, 4)}</td>
+        <td class="num">${a.qubit_ratio.toFixed(2)}&times;</td>
+        <td class="num">${a.time_ratio.toFixed(2)}&times;</td>
+      </tr>`;
+    }
+    tbl += `</tbody></table>`;
+    el("ablationTableWrap").innerHTML = tbl;
+  }
+
+  async function runLiveSweeps() {
+    if (state.offlineMode) return;
+    const btn = el("btnRunSweeps");
+    btn.textContent = "Running...";
+    try {
+      const data = await apiPost("/api/sweeps", buildCompileRequest());
+      const mc = data.multicore_sweep || [];
+      const cr = data.clock_ratio_sweep || [];
+
+      let html = `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">`;
+      // Table 1: Multi-core speedup
+      html += `<div>
+        <div style="font-weight:600; font-size:11.5px; margin-bottom:5px;">Multi-Core Scaling (1–16 CPU Cores)</div>
+        <table class="data-table">
+          <thead><tr><th class="num">Cores</th><th class="num">HetQ Time</th><th class="num">HetQ Speedup</th><th class="num">Passive Speedup</th></tr></thead>
+          <tbody>`;
+      for (const p of mc) {
+        html += `<tr>
+          <td class="num">${p.cores}</td>
+          <td class="num">${fmtDuration(p.hetq_seconds)}</td>
+          <td class="num" style="color:var(--ok); font-weight:600;">${p.hetq_speedup.toFixed(2)}&times;</td>
+          <td class="num">${p.passive_speedup.toFixed(2)}&times;</td>
+        </tr>`;
+      }
+      html += `</tbody></table></div>`;
+
+      // Table 2: Memory clock ratio sweep
+      html += `<div>
+        <div style="font-weight:600; font-size:11.5px; margin-bottom:5px;">Memory Clock Ratio (T_RAM / T_CPU)</div>
+        <table class="data-table">
+          <thead><tr><th class="num">Ratio</th><th class="num">Async Prefetch</th><th class="num">Sync Surgery</th><th class="num">Hit Rate</th></tr></thead>
+          <tbody>`;
+      for (const r of cr) {
+        html += `<tr>
+          <td class="num">${r.t_ram_over_t_cpu}&times;</td>
+          <td class="num">${fmtDuration(r.async_seconds)}</td>
+          <td class="num">${fmtDuration(r.sync_seconds)}</td>
+          <td class="num">${fmtPct(r.prefetch_hit_rate, 1)}</td>
+        </tr>`;
+      }
+      html += `</tbody></table></div></div>`;
+      el("sweepsWrap").innerHTML = html;
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      btn.textContent = "Run Live Sweeps";
+    }
+  }
+
+  /* 7. Render 136-Circuit Benchmark Suite Explorer */
+  function renderBenchmarkSuite() {
+    const suite = state.benchmarkSuite;
+    if (!suite || !suite.circuits || suite.circuits.length === 0) {
+      el("benchSuiteWrap").innerHTML = `<div style="color:var(--fg-muted);">No pre-computed benchmark CSV found; select any circuit in the left Explorer to compile live.</div>`;
+      return;
+    }
+    const cat = el("benchCatFilter").value;
+    const q = (el("benchSearch").value || "").trim().toLowerCase();
+    const filtered = suite.circuits.filter(c => {
+      if (cat !== "all" && c.category !== cat) return false;
+      if (q && !c.circuit_name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    let tbl = `<table class="data-table">
+      <thead>
+        <tr>
+          <th>Workload</th>
+          <th>Tier</th>
+          <th class="num">LQ</th>
+          <th class="num">Gates</th>
+          <th class="num">HetQ Qubits</th>
+          <th class="num">Mono Qubits</th>
+          <th class="num">HetQ Time</th>
+          <th class="num">Qubit Saving</th>
+        </tr>
+      </thead><tbody>`;
+    for (const r of filtered) {
+      tbl += `<tr style="cursor:pointer;" data-bname="${esc(r.circuit_name)}" title="Click to load ${esc(r.circuit_name)} into editor">
+        <td class="mono" style="color:var(--accent); font-weight:500;">${esc(r.circuit_name)}</td>
+        <td><span class="tag">${esc(r.category)}</span></td>
+        <td class="num">${fmtInt(r.num_logical_qubits)}</td>
+        <td class="num">${fmtCompact(r.total_gates)}</td>
+        <td class="num" style="font-weight:600;">${fmtInt(r.hetq_qubits)}</td>
+        <td class="num">${fmtInt(r.mono_qubits)}</td>
+        <td class="num">${fmtDuration(r.hetq_seconds)}</td>
+        <td class="num"><span class="tag ok">${r.qubit_saving_vs_mono}&times;</span></td>
+      </tr>`;
+    }
+    tbl += `</tbody></table>`;
+    el("benchSuiteWrap").innerHTML = tbl;
+
+    el("benchSuiteWrap").querySelectorAll("tr[data-bname]").forEach(tr => {
+      tr.addEventListener("click", () => {
+        const bname = tr.getAttribute("data-bname");
+        loadCircuitById(bname);
+      });
+    });
+  }
+
+  /* 8. Render Raw JSON & CLI */
+  function renderJsonAndCli(res) {
+    el("cliBox").textContent = res.cli_command || "";
+    el("jsonBox").textContent = JSON.stringify(res, null, 2);
+  }
+
+  /* Quick Diff Helpers */
+  async function runQuickBaselineDiff(otherBaseline) {
+    if (state.offlineMode) return;
+    hideError();
+    try {
+      const leftReq = buildCompileRequest(undefined, { baseline: "active_heterogeneous_hetq" });
+      const rightReq = buildCompileRequest(undefined, { baseline: otherBaseline });
+      const cmp = await apiPost("/api/compare", { left: leftReq, right: rightReq });
+      state.snapshotA = cmp.left;
+      state.currentResult = cmp.right;
+      renderDiffInspector();
+      activateOutTab("diff");
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  async function runSplitCircuitDiff() {
+    if (state.offlineMode) return;
+    hideError();
+    try {
+      const leftReq = {
+        name: (state.activeName || "Circuit_A") + "_A",
+        category: "custom",
+        use_utility_scale: false,
+        qasm_text: el("qasmEditorA").value,
+        baseline: el("cfgBaseline").value,
+        noise_mode: el("cfgNoiseMode").value,
+        config: readConfigFromUI()
+      };
+      const rightReq = {
+        name: "Circuit_B",
+        category: "custom",
+        use_utility_scale: false,
+        qasm_text: el("qasmEditorB").value,
+        baseline: el("cfgBaseline").value,
+        noise_mode: el("cfgNoiseMode").value,
+        config: readConfigFromUI()
+      };
+      const cmp = await apiPost("/api/compare", { left: leftReq, right: rightReq });
+      state.snapshotA = cmp.left;
+      applyCompileResult(cmp.right, rightReq);
+      activateOutTab("diff");
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  function activateOutTab(key) {
+    document.querySelectorAll("#outTabs .tab-btn").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-out") === key);
+    });
+    document.querySelectorAll(".out-view").forEach(v => {
+      v.classList.toggle("active", v.id === "out-" + key);
+    });
+  }
+
+  /* Wire Up UI Event Listeners */
+  function bindEvents() {
+    // Activity Rail
+    const titles = { explorer: "Explorer", config: "Compiler Config", generator: "Generator" };
+    document.querySelectorAll(".rail-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-side");
+        const sb = el("sidebar");
+        if (btn.classList.contains("active") && !sb.classList.contains("collapsed")) {
+          sb.classList.add("collapsed");
+          btn.classList.remove("active");
+          return;
+        }
+        sb.classList.remove("collapsed");
+        document.querySelectorAll(".rail-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".side-pane").forEach(p => p.classList.toggle("active", p.id === "side-" + target));
+        el("sidebarTitle").textContent = titles[target] || "Explorer";
+      });
+    });
+
+    // Output Tabs
+    document.querySelectorAll("#outTabs .tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => activateOutTab(btn.getAttribute("data-out")));
+    });
+
+    // Compiler Pass Subtabs
+    document.querySelectorAll("#passSubnav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activePassTab = btn.getAttribute("data-pass");
+        document.querySelectorAll("#passSubnav button").forEach(b => b.classList.toggle("active-toggle", b === btn));
+        if (state.currentResult) renderPassInspector(state.currentResult);
+      });
+    });
+
+    // Editors
+    const edA = el("qasmEditorA"), edB = el("qasmEditorB");
+    syncEditorScroll(edA, el("gutterA"));
+    syncEditorScroll(edB, el("gutterB"));
+
+    edA.addEventListener("input", () => {
+      state.isEdited = edA.value.trim() !== state.cleanSourceHash;
+      updateEditorChrome();
+    });
+    edB.addEventListener("input", () => updateGutter(edB, el("gutterB"), null));
+
+    const handleKeyCompile = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        if (state.splitAB) runSplitCircuitDiff();
+        else runCompile();
+      }
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const t = e.target;
+        const start = t.selectionStart, end = t.selectionEnd;
+        t.value = t.value.substring(0, start) + "  " + t.value.substring(end);
+        t.selectionStart = t.selectionEnd = start + 2;
+      }
+    };
+    edA.addEventListener("keydown", handleKeyCompile);
+    edB.addEventListener("keydown", handleKeyCompile);
+
+    // Drag & drop .qasm file onto editor
+    edA.addEventListener("dragover", e => e.preventDefault());
+    edA.addEventListener("drop", e => {
+      e.preventDefault();
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) readUploadedQasmFile(file);
+    });
+
+    el("fileInput").addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (file) readUploadedQasmFile(file);
+      e.target.value = "";
+    });
+
+    el("btnCompile").addEventListener("click", () => runCompile());
+    el("btnApplyCfg").addEventListener("click", () => runCompile());
+    el("btnResetCfg").addEventListener("click", () => { resetConfigUI(); runCompile(); });
+    el("cfgBaseline").addEventListener("change", () => runCompile());
+    el("cfgNoiseMode").addEventListener("change", () => runCompile());
+
+    el("btnPinA").addEventListener("click", () => {
+      if (state.currentResult) {
+        state.snapshotA = state.currentResult;
+        renderDiffInspector();
+        const b = el("btnPinA");
+        b.textContent = "Pinned A";
+        setTimeout(() => { b.textContent = "Pin Snapshot A"; }, 1100);
+      }
+    });
+
+    el("btnSplitAB").addEventListener("click", () => {
+      state.splitAB = !state.splitAB;
+      el("btnSplitAB").classList.toggle("active-toggle", state.splitAB);
+      el("editorBoxB").style.display = state.splitAB ? "flex" : "none";
+      el("subhdrA").style.display = state.splitAB ? "flex" : "none";
+      if (state.splitAB && !edB.value.trim()) {
+        edB.value = edA.value;
+        updateGutter(edB, el("gutterB"), null);
+      }
+    });
+
+    el("btnRunSplitCompare").addEventListener("click", () => runSplitCircuitDiff());
+    el("btnDiffVsPassive").addEventListener("click", () => runQuickBaselineDiff("passive_hierarchical_qldpc"));
+    el("btnDiffVsMono").addEventListener("click", () => runQuickBaselineDiff("monolithic_surface"));
+
+    el("btnNewCircuit").addEventListener("click", () => {
+      state.activeName = "custom_circuit";
+      state.activeCategory = "custom";
+      state.activeUtilityName = null;
+      state.selectedCircuitId = "";
+      edA.value = [
+        "OPENQASM 2.0;",
+        'include "qelib1.inc";',
+        "qreg q[8];",
+        "h q[0];",
+        "cx q[0], q[1];",
+        "t q[1];",
+        "ccx q[0], q[1], q[2];",
+        "cx q[2], q[5];",
+        "cx q[5], q[6];",
+        "rz(0.392699) q[6];",
+        "cx q[6], q[7];"
+      ].join("\n");
+      state.cleanSourceHash = "";
+      state.isEdited = true;
+      updateEditorChrome();
+      renderCircuitTree();
+      runCompile();
+    });
+
+    el("btnInsertGate").addEventListener("click", () => {
+      edA.value = edA.value.trimEnd() + "\n// Added Clifford+T block\nh q[0];\nt q[0];\ncx q[0], q[1];\n";
+      state.isEdited = true;
+      updateEditorChrome();
+    });
+
+    // Parametric Generator
+    const doGenerate = async (intoB) => {
+      if (state.offlineMode) return;
+      try {
+        const res = await apiPost("/api/generate-circuit", {
+          template: el("genTemplate").value,
+          num_qubits: Number(el("genQubits").value || 16),
+          depth: Number(el("genDepth").value || 4)
+        });
+        if (intoB) {
+          if (!state.splitAB) el("btnSplitAB").click();
+          edB.value = res.qasm_text;
+          updateGutter(edB, el("gutterB"), null);
+          await runSplitCircuitDiff();
+        } else {
+          state.activeName = res.name;
+          state.activeCategory = "generated";
+          state.activeUtilityName = null;
+          state.selectedCircuitId = "";
+          edA.value = res.qasm_text;
+          state.cleanSourceHash = res.qasm_text.trim();
+          state.isEdited = false;
+          updateEditorChrome();
+          renderCircuitTree();
+          await runCompile();
+        }
+      } catch (err) {
+        showError(err.message);
+      }
+    };
+    el("btnGenLoad").addEventListener("click", () => doGenerate(false));
+    el("btnGenLoadB").addEventListener("click", () => doGenerate(true));
+
+    // Tree & Benchmark Filters
+    el("treeFilter").addEventListener("input", () => renderCircuitTree());
+    el("benchCatFilter").addEventListener("change", () => renderBenchmarkSuite());
+    el("benchSearch").addEventListener("input", () => renderBenchmarkSuite());
+    el("wireZoom").addEventListener("change", () => {
+      if (state.currentResult) renderCircuitWires(state.currentResult);
+    });
+
+    el("btnRunSweeps").addEventListener("click", () => runLiveSweeps());
+
+    // Theme Toggle
+    el("btnTheme").addEventListener("click", () => {
+      const isDark = document.documentElement.classList.toggle("dark");
+      el("btnTheme").textContent = isDark ? "Light" : "Dark";
+    });
+
+    // Export / Copy
+    el("btnExportJson").addEventListener("click", () => {
+      if (!state.currentResult) return;
+      const blob = new Blob([JSON.stringify(state.currentResult, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = (state.activeName || "hetq_report") + "_compiled.json";
+      a.click();
+    });
+    el("btnCopyCli").addEventListener("click", () => navigator.clipboard.writeText(el("cliBox").textContent));
+    el("btnCopyJson").addEventListener("click", () => navigator.clipboard.writeText(el("jsonBox").textContent));
+
+    // Draggable Vertical & Horizontal Split Resizers
+    const vRes = el("vResizer"), centerP = el("centerPane");
+    let dragV = false;
+    vRes.addEventListener("mousedown", () => { dragV = true; document.body.style.cursor = "col-resize"; });
+    const hRes = el("hResizer"), wireP = el("wirePane");
+    let dragH = false;
+    hRes.addEventListener("mousedown", () => { dragH = true; document.body.style.cursor = "row-resize"; });
+    window.addEventListener("mousemove", e => {
+      if (dragV) {
+        const rect = el("mainArea").getBoundingClientRect();
+        const sideW = el("sidebar").classList.contains("collapsed") ? 38 : (38 + 264);
+        const newW = Math.max(280, Math.min(rect.width - sideW - 340, e.clientX - rect.left - sideW));
+        centerP.style.width = newW + "px";
+      } else if (dragH) {
+        const rect = centerP.getBoundingClientRect();
+        const newH = Math.max(85, Math.min(rect.height - 160, rect.bottom - e.clientY));
+        wireP.style.height = newH + "px";
+      }
+    });
+    window.addEventListener("mouseup", () => {
+      dragV = false;
+      dragH = false;
+      document.body.style.cursor = "";
+    });
+  }
+
+  function readUploadedQasmFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.activeName = file.name.replace(/\.qasm$/i, "");
+      state.activeCategory = "uploaded";
+      state.activeUtilityName = null;
+      state.selectedCircuitId = "";
+      el("qasmEditorA").value = String(reader.result || "");
+      state.cleanSourceHash = "";
+      state.isEdited = true;
+      updateEditorChrome();
+      renderCircuitTree();
+      runCompile();
+    };
+    reader.readAsText(file);
+  }
+
+  async function bootstrap() {
+    bindEvents();
+    if (window.__HETQ_OFFLINE_BOOTSTRAP__) {
+      state.offlineMode = true;
+      const boot = window.__HETQ_OFFLINE_BOOTSTRAP__;
+      state.catalog = boot.catalog;
+      state.benchmarkSuite = boot.benchmark_suite;
+      el("statusEngine").textContent = "HetQ Studio (Offline Snapshot)";
+      renderCircuitTree();
+      renderBenchmarkSuite();
+      await loadCircuitById("utility/RSA-2048");
+      return;
+    }
+
+    try {
+      const [health, catalog, suite] = await Promise.all([
+        apiGet("/api/health"),
+        apiGet("/api/circuits"),
+        apiGet("/api/benchmark-suite")
+      ]);
+      state.catalog = catalog;
+      state.benchmarkSuite = suite;
+      el("statusEngine").textContent = `HetQ v${health.version} · Python ${health.python} · Qiskit ${health.qiskit}`;
+      renderCircuitTree();
+      renderBenchmarkSuite();
+      await loadCircuitById("utility/RSA-2048");
+    } catch (err) {
+      showError("Failed to initialize HetQ Studio backend: " + err.message);
+    }
+  }
+
+  bootstrap();
+})();
+</script>
+</body>
+</html>

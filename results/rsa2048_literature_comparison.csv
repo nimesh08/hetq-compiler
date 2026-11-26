@@ -1,0 +1,23 @@
+comparison_mode,architecture_baseline,logical_qubits,physical_qubits,runtime,hetq_qubit_reduction,hetq_runtime_speedup,space_time_volume_reduction
+single_alu_right_time,HetQ,1399,"84,983",2.9517 days (70.84 hr),1.00x (Ref),1.00x (Ref),1.00x (Ref)
+single_alu_right_time,"Google (Gidney 2025, arXiv:2505.15917)",1399,"<1,000,000 (897,864)",<7 days (4.96 days),11.77x,2.37x,27.91x
+single_alu_right_time,"Gidney & Ekera 2019 (Quantum 5, 433)",6189,"20,000,000",0.33 days (8.0 hr),235.34x,0.11x,26.31x
+single_alu_right_time,Q-CTRL Q-NEXUS B3 (arXiv:2604.06319),1399,"190,000",9.2 days,2.24x,3.12x,6.97x
+single_alu_right_time,Q-CTRL Q-NEXUS B6 (arXiv:2604.06319),1399,"250,000",4.9 days,2.94x,1.66x,4.88x
+single_alu_right_time,"Oratomic, time-efficient (Cain et al., arXiv:2603.28627)",~1399,"~102,000",97 days,1.20x,32.86x,39.44x
+single_alu_right_time,"Oratomic, space-efficient (Cain et al., arXiv:2603.28627)",~1399,"11,000-14,000 (12,500)","~9,700 days (~100x longer)",0.15x,3286.24x,483.37x
+single_alu_right_time,"Alice & Bob, headline (IACR ePrint, Oct 2026)",~1399,"22,593 (cat modes)",3.14 days,0.27x,1.06x,0.28x
+single_alu_right_time,"Alice & Bob, fast (IACR ePrint, Oct 2026)",~2050,"610,530 (cat modes)",0.052 days (1.25 hr),7.18x,0.02x,0.13x
+single_alu_right_time,Gouzien & Sangouard 2021 (arXiv:2103.06159),6189,"13,436 (processor only)",177 days,0.16x,59.97x,9.48x
+single_alu_right_time,Iceberg Quantum Pinnacle (arXiv:2602.11457),~1399,"<100,000",~30 days,1.18x,10.16x,11.96x
+multicore_8core_right_time,HetQ,1399,"84,983",0.5177 days (12.42 hr),1.00x (Ref),1.00x (Ref),1.00x (Ref)
+multicore_8core_right_time,"Google (Gidney 2025, arXiv:2505.15917)",1399,"<1,000,000 (897,864)",<7 days (4.96 days),11.77x,13.52x,159.11x
+multicore_8core_right_time,"Gidney & Ekera 2019 (Quantum 5, 433)",6189,"20,000,000",0.33 days (8.0 hr),235.34x,0.64x,150.01x
+multicore_8core_right_time,Q-CTRL Q-NEXUS B3 (arXiv:2604.06319),1399,"190,000",9.2 days,2.24x,17.77x,39.73x
+multicore_8core_right_time,Q-CTRL Q-NEXUS B6 (arXiv:2604.06319),1399,"250,000",4.9 days,2.94x,9.46x,27.84x
+multicore_8core_right_time,"Oratomic, time-efficient (Cain et al., arXiv:2603.28627)",~1399,"~102,000",97 days,1.20x,187.37x,224.89x
+multicore_8core_right_time,"Oratomic, space-efficient (Cain et al., arXiv:2603.28627)",~1399,"11,000-14,000 (12,500)","~9,700 days (~100x longer)",0.15x,18736.72x,2755.95x
+multicore_8core_right_time,"Alice & Bob, headline (IACR ePrint, Oct 2026)",~1399,"22,593 (cat modes)",3.14 days,0.27x,6.07x,1.61x
+multicore_8core_right_time,"Alice & Bob, fast (IACR ePrint, Oct 2026)",~2050,"610,530 (cat modes)",0.052 days (1.25 hr),7.18x,0.10x,0.72x
+multicore_8core_right_time,Gouzien & Sangouard 2021 (arXiv:2103.06159),6189,"13,436 (processor only)",177 days,0.16x,341.90x,54.05x
+multicore_8core_right_time,Iceberg Quantum Pinnacle (arXiv:2602.11457),~1399,"<100,000",~30 days,1.18x,57.95x,68.19x
