@@ -1055,13 +1055,8 @@ def export_standalone_studio_html(
     return out
 
 
-def create_studio_http_server(
-    host: str = "127.0.0.1",
-    port: int = 8080,
-    repo_root: Optional[Path] = None,
-) -> Tuple[ThreadingHTTPServer, HetQStudioEngine]:
-    """Instantiate `ThreadingHTTPServer` bound to `(host, port)` without blocking."""
-    engine = HetQStudioEngine(repo_root=repo_root)
+def make_studio_handler(engine: HetQStudioEngine) -> type:
+    """Build the Studio request-handler class bound to `engine` (also used by the Vercel entry point)."""
 
     class StudioHandler(BaseHTTPRequestHandler):
         def _send_json(self, status: int, data: Any) -> None:
@@ -1151,7 +1146,17 @@ def create_studio_http_server(
         def log_message(self, format: str, *args: object) -> None:  # noqa: A002
             return
 
-    server = ThreadingHTTPServer((host, port), StudioHandler)
+    return StudioHandler
+
+
+def create_studio_http_server(
+    host: str = "127.0.0.1",
+    port: int = 8080,
+    repo_root: Optional[Path] = None,
+) -> Tuple[ThreadingHTTPServer, HetQStudioEngine]:
+    """Instantiate `ThreadingHTTPServer` bound to `(host, port)` without blocking."""
+    engine = HetQStudioEngine(repo_root=repo_root)
+    server = ThreadingHTTPServer((host, port), make_studio_handler(engine))
     return server, engine
 
 

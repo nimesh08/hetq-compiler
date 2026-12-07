@@ -13,13 +13,12 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
+
+if TYPE_CHECKING:
+    import matplotlib.pyplot as plt
 
 from hetq.benchmarks.qasmbench_suite import (
     WorkloadSpec,
@@ -397,6 +396,8 @@ def _save_dual_format(fig: plt.Figure, fig_dir: Path, stem: str) -> None:
     fig.savefig(fig_dir / f"{stem}.svg", bbox_inches="tight")
     fig.savefig(fig_dir / f"{stem}.pdf", bbox_inches="tight")
     fig.savefig(fig_dir / f"{stem}.png", dpi=300, bbox_inches="tight")
+    import matplotlib.pyplot as plt
+
     plt.close(fig)
 
 
@@ -408,6 +409,12 @@ def generate_all_publication_figures(
     """
     Generate all 8 publication-ready paper figures in `fig_dir` (`.svg` and `.png`).
     """
+    # Imported lazily so the compiler and Studio server run without Matplotlib.
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     out_dir = Path(fig_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     cfg = config or HardwareArchitectureConfig()

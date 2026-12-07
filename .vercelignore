@@ -1,0 +1,24 @@
+# Not needed by the hosted Studio
+dist/
+tests/
+scripts/
+.pytest_cache/
+**/__pycache__/
+hetq_studio_launcher.py
+
+# QASM circuits over 2 MB (~236 MB together): too large for a serverless
+# function bundle and too slow to compile within its time limit.
+benchmarks/qasmbench_data/large/bwt_n177/bwt_n177.qasm
+benchmarks/qasmbench_data/large/bwt_n37/bwt_n37.qasm
+benchmarks/qasmbench_data/large/bwt_n57/bwt_n57.qasm
+benchmarks/qasmbench_data/large/bwt_n97/bwt_n97.qasm
+benchmarks/qasmbench_data/large/QAOA_3SAT_N10000_p1/random_QAOA_angles_k3_N10000_p1.qasm
+benchmarks/qasmbench_data/large/QAOA_3SAT_N100_p100/random_QAOA_angles_k3_N100_p100.qasm
+benchmarks/qasmbench_data/large/qft_n320/qft_n320.qasm
+benchmarks/qasmbench_data/large/QV_n100/100.qasm
+benchmarks/qasmbench_data/large/square_root_n60/square_root_n60.qasm
+benchmarks/qasmbench_data/large/vqe_uccsd_n28/vqe_uccsd_n28.qasm
+benchmarks/qasmbench_data/medium/factor247_n15/factor247_n15.qasm
+benchmarks/qasmbench_data/medium/hhl_n14/hhl_n14.qasm
+benchmarks/qasmbench_data/medium/vqe_n24/vqe_n24.qasm
+benchmarks/qasmbench_data/small/hhl_n10/hhl_n10.qasm
