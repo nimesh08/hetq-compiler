@@ -4,67 +4,86 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>HetQ Compiler Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg-app: #ffffff;
-    --bg-panel: #f6f8fa;
-    --bg-subtle: #f0f2f5;
-    --bg-input: #ffffff;
-    --bg-hover: #eaeef2;
-    --bg-active: #dde8f8;
-    --bg-code: #fbfcfd;
-    --border: #d8dee4;
-    --border-subtle: #e6ebf0;
-    --fg: #1f2328;
-    --fg-secondary: #4d5761;
-    --fg-muted: #6e7781;
-    --accent: #0969da;
-    --accent-hover: #0757b8;
-    --accent-fg: #ffffff;
-    --accent-soft: #ddf4ff;
-    --ok: #1a7f37;
-    --ok-bg: #dafbe1;
-    --warn: #9a6700;
-    --warn-bg: #fff8c5;
-    --err: #cf222e;
-    --err-bg: #ffebe9;
-    --tier-cpu: #0969da;
-    --tier-adder: #0e7490;
-    --tier-spin: #6f42c1;
-    --tier-ram: #1a7f37;
-    --tier-cold: #57606a;
-    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
-    --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --bg-app: #E8E4DE;
+    --bg-panel: #F3F0EB;
+    --bg-subtle: #DDD8D0;
+    --bg-input: #FFFFFF;
+    --bg-hover: #E0DAD1;
+    --bg-active: #F6D5C8;
+    --bg-code: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --border: #CFC8BD;
+    --border-subtle: #DDD6CC;
+    --fg: #4B140A;
+    --fg-secondary: #6E453C;
+    --fg-muted: #5E564A;
+    --accent: #4B140A;
+    --accent-hover: #6A2415;
+    --accent-fg: #E8E4DE;
+    --accent-soft: #FBE3DA;
+    --brand-orange: #FF613A;
+    --brand-espresso: #4B140A;
+    --brand-cream: #E8E4DE;
+    --ok: #1F6B3A;
+    --ok-bg: #DCEEDD;
+    --warn: #7A5200;
+    --warn-bg: #F6E7BF;
+    --err: #B3261E;
+    --err-bg: #F9DEDB;
+    --tier-cpu: #C2452A;
+    --tier-adder: #0E7490;
+    --tier-spin: #6F42C1;
+    --tier-ram: #1F6B3A;
+    --tier-cold: #5E564A;
+    --ed-bg: #4B140A;
+    --ed-fg: #E8E4DE;
+    --ed-muted: rgba(232, 228, 222, 0.55);
+    --ed-line: rgba(232, 228, 222, 0.14);
+    --sel-bg: #4B140A;
+    --sel-fg: #E8E4DE;
+    --bar: #4B140A;
+    --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "Space Mono", "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
   }
 
   html.dark {
-    --bg-app: #131416;
-    --bg-panel: #1a1c1f;
-    --bg-subtle: #22252a;
-    --bg-input: #16181b;
-    --bg-hover: #282c33;
-    --bg-active: #1d3251;
-    --bg-code: #15171a;
-    --border: #2e3238;
-    --border-subtle: #24282e;
-    --fg: #e6edf3;
-    --fg-secondary: #9ca3af;
-    --fg-muted: #76808c;
-    --accent: #2f81f7;
-    --accent-hover: #4992ff;
-    --accent-fg: #ffffff;
-    --accent-soft: rgba(47, 129, 247, 0.15);
-    --ok: #3fb950;
-    --ok-bg: rgba(63, 185, 80, 0.14);
-    --warn: #d29922;
-    --warn-bg: rgba(210, 153, 34, 0.15);
-    --err: #f85149;
-    --err-bg: rgba(248, 81, 73, 0.15);
-    --tier-cpu: #58a6ff;
-    --tier-adder: #39c5cf;
-    --tier-spin: #a371f7;
-    --tier-ram: #3fb950;
-    --tier-cold: #8b949e;
+    --bg-app: #2A0B05;
+    --bg-panel: #3A0F07;
+    --bg-subtle: #4B140A;
+    --bg-input: #2A0B05;
+    --bg-hover: #5A1C10;
+    --bg-active: #6A2415;
+    --bg-code: #220804;
+    --bg-card: #3A0F07;
+    --border: #6A3A2E;
+    --border-subtle: #532519;
+    --fg: #E8E4DE;
+    --fg-secondary: #C9BFB3;
+    --fg-muted: #B5AA9A;
+    --accent: #FF613A;
+    --accent-hover: #FF7A57;
+    --accent-fg: #4B140A;
+    --accent-soft: rgba(255, 97, 58, 0.16);
+    --ok: #6CCB8E;
+    --ok-bg: rgba(108, 203, 142, 0.16);
+    --warn: #E3B341;
+    --warn-bg: rgba(227, 179, 65, 0.16);
+    --err: #FF8A80;
+    --err-bg: rgba(255, 138, 128, 0.16);
+    --tier-cpu: #FF8A66;
+    --tier-adder: #4FC3CF;
+    --tier-spin: #B79BF0;
+    --tier-ram: #6CCB8E;
+    --tier-cold: #B5AA9A;
+    --ed-bg: #220804;
+    --sel-bg: #E8E4DE;
+    --sel-fg: #4B140A;
+    --bar: #C9BFB3;
   }
 
   * {
@@ -959,6 +978,150 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
+
+  /* ===== Heisenberg Research brand layer (Studio redesign) ===== */
+  html, body { font-size: 13.5px; }
+  :focus-visible { outline: 2px solid var(--brand-orange); outline-offset: 1px; }
+  .ide-shell { grid-template-rows: 56px 1fr 26px; }
+
+  button, .btn-file, select, input[type="text"], input[type="number"] {
+    height: 32px; border-radius: 8px; font-size: 13px; padding: 0 11px;
+  }
+  button, .btn-file { background: var(--bg-input); font-weight: 700; }
+  button.primary, button.primary:hover {
+    background: var(--brand-orange); border-color: var(--brand-orange); color: var(--brand-espresso); font-weight: 700;
+  }
+  button.primary:hover { filter: brightness(1.07); }
+  button.big { width: 100%; height: 46px; border-radius: 999px; font-size: 15px; }
+  button:disabled { opacity: 0.5; cursor: default; }
+
+  /* Top bar */
+  .topbar { background: var(--brand-espresso); border-bottom: none; padding: 0 16px; color: var(--brand-cream); }
+  .topbar-left { gap: 14px; }
+  .topbar-right { gap: 8px; }
+  .app-title { color: var(--brand-cream); font-size: 16px; font-weight: 700; letter-spacing: -0.02em; gap: 10px; border-right: none; padding-right: 0; }
+  .app-title img { height: 28px; display: block; }
+  .topbar .breadcrumb { color: rgba(232, 228, 222, 0.72); font-size: 12px; }
+  .topbar .dirty-dot { color: var(--brand-orange); }
+  .topbar button, .topbar .btn-file {
+    height: 34px; padding: 0 14px; border-radius: 999px; background: transparent;
+    color: var(--brand-cream); border: 1px solid rgba(232, 228, 222, 0.45);
+  }
+  .topbar button:hover, .topbar .btn-file:hover { background: rgba(232, 228, 222, 0.12); }
+  .topbar button.active-toggle { background: var(--brand-cream); color: var(--brand-espresso); border-color: var(--brand-cream); }
+
+  /* Sidebar: three numbered steps */
+  .sidebar { width: 304px; }
+  .sidebar-body { padding: 16px; }
+  .side-pane { display: block; }
+  .side-pane[hidden] { display: none; }
+  .step { display: flex; flex-direction: column; gap: 10px; }
+  .step + .step { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .step-hdr { display: flex; align-items: center; gap: 10px; }
+  .step-hdr h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .step-num {
+    flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--sel-bg); color: var(--sel-fg);
+    font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .step-num.go { background: var(--brand-orange); color: var(--brand-espresso); }
+  .step-actions { display: flex; gap: 8px; }
+  .step-actions > * { flex: 1 1 0; }
+  .field-lbl { font-size: 12.5px; color: var(--fg-secondary); }
+  .gen-panel { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--bg-card); }
+  .gen-panel .cfg-section { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .tree-search { margin-bottom: 0; }
+  #circuitTree {
+    max-height: 268px; overflow-y: auto; padding: 6px;
+    border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card);
+  }
+  .tree-group-hdr { padding: 6px 8px; font-size: 12px; border-radius: 6px; }
+  .tree-item { padding: 6px 10px; border-radius: 6px; font-size: 12.5px; }
+  .tree-item.selected { background: var(--sel-bg); color: var(--sel-fg); }
+  .tree-item.selected .tree-badge { color: inherit; opacity: 0.75; }
+  .tree-badge { font-size: 10.5px; }
+  .step .cfg-section { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .cfg-section-title { font-size: 12.5px; font-weight: 700; color: var(--fg); margin-bottom: 4px; }
+  .cfg-field { gap: 4px; margin-bottom: 8px; }
+  .cfg-field label { font-size: 12.5px; }
+  .cfg-row-2 { gap: 8px; }
+  .cfg-check { gap: 9px; padding: 5px 0; font-size: 13px; }
+  .cfg-check input { width: 16px; height: 16px; accent-color: var(--accent); }
+  details.adv > summary { cursor: pointer; font-weight: 700; font-size: 13px; padding: 6px 0; }
+  details.adv[open] > summary { margin-bottom: 8px; }
+  .sidebar-footer {
+    flex-shrink: 0; padding: 14px 16px; border-top: 1px solid var(--border); background: var(--bg-panel);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .sidebar-footer .hint { font-size: 11px; color: var(--fg-muted); text-align: center; }
+
+  /* Tabs */
+  .pane-tabbar { height: 40px; padding: 0 10px; }
+  .tab-btn { height: 40px; font-size: 13px; padding: 0 11px; border-bottom-width: 3px; font-weight: 500; }
+  .tab-btn.active { font-weight: 700; border-bottom-color: var(--brand-orange); background: transparent; }
+
+  /* Editor: espresso */
+  .code-wrap, textarea.qasm-editor { background: var(--ed-bg); color: var(--ed-fg); }
+  textarea.qasm-editor { font-size: 12.5px; line-height: 20px; padding: 10px 12px; caret-color: var(--brand-orange); }
+  .gutter { background: var(--ed-bg); color: var(--ed-muted); border-right-color: var(--ed-line); font-size: 12.5px; line-height: 20px; padding: 10px 8px 10px 0; }
+  .editor-subhdr { height: 30px; font-size: 12px; }
+  .error-banner { font-size: 12px; }
+
+  /* Result headline */
+  .hero-band {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 32px; flex-shrink: 0;
+    padding: 16px 20px; background: var(--bg-card); border-bottom: 1px solid var(--border);
+  }
+  .hero-lbl { font-size: 13.5px; color: var(--fg-secondary); }
+  .hero-num { font-size: 44px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; white-space: nowrap; }
+  .hero-unit { font-size: 17px; letter-spacing: -0.01em; }
+  .hero-side { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1 1 220px; min-width: 0; }
+  .hero-pill { background: var(--brand-orange); color: var(--brand-espresso); font-size: 15px; font-weight: 700; padding: 4px 14px; border-radius: 999px; }
+  .hero-pill.neutral { background: var(--bg-subtle); color: var(--fg); }
+  .hero-pill[hidden] { display: none; }
+  .hero-note { font-size: 13px; line-height: 1.4; color: var(--fg-secondary); max-width: 380px; }
+
+  /* Scoreboard tiles */
+  .metrics-strip { gap: 8px; padding: 10px 12px; background: var(--bg-app); }
+  .metric-cell, .metric-cell:last-child { padding: 9px 11px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card); }
+  .metric-lbl { font-size: 12px; font-weight: 700; color: var(--fg); text-transform: none; letter-spacing: 0; }
+  .metric-val { font-family: var(--font-sans); font-size: 18px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+  .metric-sub { font-family: var(--font-sans); font-size: 11.5px; color: var(--fg-muted); }
+
+  /* Inspector content */
+  .inspector-body { padding: 16px; }
+  .sec-hdr { margin: 0 0 10px 0; padding-bottom: 6px; gap: 10px; }
+  .sec-hdr:not(:first-child) { margin-top: 18px; }
+  .sec-title { font-size: 14px; font-weight: 700; }
+  .sec-meta { font-size: 11.5px; }
+  table.data-table { font-size: 12.5px; background: var(--bg-card); }
+  table.data-table th { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; padding: 8px; color: var(--fg-muted); }
+  table.data-table td { padding: 8px; }
+  .tag { border-radius: 999px; padding: 2px 8px; font-size: 11px; }
+  .bar-track { height: 10px; border: none; border-radius: 5px; }
+  .bar-fill { border-radius: 5px; background: var(--bar); }
+  .bar-fill.primary { background: var(--brand-orange); }
+  .kv-box { border-radius: 10px; background: var(--bg-card); padding: 9px 11px; }
+  .svg-panel, pre.json-pre { border-radius: 12px; background: var(--bg-card); }
+  .guide-banner { border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
+  .dual-bar-card { border-radius: 12px; padding: 11px 14px; background: var(--bg-card); margin-bottom: 8px; }
+  .dual-bar-card.winner { border-color: var(--brand-orange); background: var(--accent-soft); }
+  .dual-bar-top { font-size: 13px; margin-bottom: 6px; }
+  .dual-bar-grid { grid-template-columns: 86px 1fr 104px; font-size: 12px; margin-top: 4px; }
+  .guide-step-card { border-radius: 12px; background: var(--bg-card); padding: 12px 14px; }
+  .subnav { gap: 6px; flex-wrap: wrap; }
+  .statusbar { font-size: 11px; }
+  .tour-highlight { outline-color: var(--brand-orange) !important; box-shadow: 0 0 0 9999px rgba(75, 20, 10, 0.45) !important; }
+  .tour-popover { border: 2px solid var(--brand-orange); border-radius: 14px; padding: 14px 16px; width: 370px; }
+  .center-pane { width: 33%; }
+  .tab-btn { display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0; }
+  .metrics-strip { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  #chipTableWrap, #fourModeWrap, #ablationTableWrap, #benchSuiteWrap, #diffContentWrap, #sweepsWrap, #passDetailWrap { overflow-x: auto; }
+  table.data-table td:first-child { min-width: 170px; }
+  @media (max-width: 1280px) {
+    .hero-num { font-size: 36px; }
+  }
 </style>
 </head>
 <body>
@@ -967,60 +1130,77 @@
   <!-- TOP COMMAND BAR -->
   <header class="topbar">
     <div class="topbar-left">
-      <span class="app-title"><span class="app-square"></span>HetQ Studio</span>
+      <span class="app-title"><img src="data:image/png;base64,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" alt="Heisenberg Research" />HetQ Compiler Studio</span>
       <span id="crumbText" class="breadcrumb">utility / RSA-2048</span>
       <span id="dirtyBadge" class="dirty-dot">[edited]</span>
     </div>
     <div class="topbar-right">
-      <button id="btnFollowGuide" class="active-toggle" title="Interactive 4-step guided walkthrough">Follow Guide</button>
-      <button id="btnCompile" class="primary" title="Compile active circuit (Ctrl+Enter)">Compile</button>
-      <button id="btnPinA" title="Save current compiled state as Snapshot A for A/B diff">Pin Snapshot A</button>
-      <button id="btnSplitAB" title="Toggle dual side-by-side OpenQASM editor (Circuit A vs Circuit B)">Split A/B</button>
-      <label class="btn-file" title="Load .qasm file from disk">
-        Open .qasm
-        <input id="fileInput" type="file" accept=".qasm,.txt" style="display:none;" />
-      </label>
-      <button id="btnExportJson" title="Download compiled report JSON">Export JSON</button>
-      <button id="btnTheme" title="Switch Light / Dark theme">Dark</button>
+      <button id="btnFollowGuide" title="Interactive 4-step guided walkthrough">Take the tour</button>
+      <button id="btnSplitAB" title="Open a second editor and compare Circuit A with Circuit B">Compare two circuits</button>
+      <button id="btnPinA" title="Save the current result as Snapshot A for the A/B diff">Pin snapshot</button>
+      <button id="btnExportJson" title="Download the compiled report as JSON">Export JSON</button>
+      <button id="btnTheme" title="Switch light / dark theme">Dark</button>
     </div>
   </header>
 
   <!-- MAIN WORKSPACE -->
   <div class="main-area" id="mainArea">
 
-    <!-- LEFT ACTIVITY RAIL -->
-    <nav class="activity-rail" aria-label="Sidebar Panels">
-      <button class="rail-btn active" data-side="explorer" title="Circuit Explorer (136 Workloads)">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 3.5h4l1.5 1.5H14v8.5H2V3.5z"/></svg>
-      </button>
-      <button class="rail-btn" data-side="config" title="Compiler &amp; Hardware Configuration">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.5" fill="var(--bg-panel)"/><circle cx="11" cy="8" r="1.5" fill="var(--bg-panel)"/><circle cx="7" cy="12" r="1.5" fill="var(--bg-panel)"/></svg>
-      </button>
-      <button class="rail-btn" data-side="generator" title="Parametric Circuit Generator">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2v12M2 8h12"/></svg>
-      </button>
-    </nav>
-
-    <!-- COLLAPSIBLE LEFT SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-header">
-        <span id="sidebarTitle">Explorer</span>
-        <span id="circuitCountLbl" class="mono">136</span>
-      </div>
+    <!-- LEFT SIDEBAR: 1 PICK A CIRCUIT, 2 CHOOSE THE MACHINE, 3 COMPILE -->
+    <aside class="sidebar" id="sidebar" aria-label="Circuit and machine">
       <div class="sidebar-body">
 
-        <!-- SIDE 1: CIRCUIT EXPLORER -->
-        <div class="side-pane active" id="side-explorer">
-          <input id="treeFilter" class="tree-search" type="text" placeholder="Filter circuits (e.g. rsa, qft, adder)..." />
-          <div id="circuitTree"></div>
-        </div>
+        <section class="step" id="stepCircuit">
+          <div class="step-hdr"><span class="step-num">1</span><h2>Pick a circuit</h2></div>
+          <div class="step-actions">
+            <label class="btn-file" title="Load a .qasm file from disk (or drop one on the editor)">
+              Upload .qasm
+              <input id="fileInput" type="file" accept=".qasm,.txt" style="display:none;" />
+            </label>
+            <button id="btnToggleGen" aria-expanded="false" aria-controls="side-generator" title="Generate a circuit from a template">Generate</button>
+          </div>
 
-        <!-- SIDE 2: COMPILER & HARDWARE CONFIG -->
-        <div class="side-pane" id="side-config">
+          <div class="side-pane gen-panel" id="side-generator" hidden>
+            <div class="cfg-section">
+              <div class="cfg-field">
+                <label for="genTemplate">Algorithm</label>
+                <select id="genTemplate">
+                  <option value="het_register">Active Compute + Memory Register</option>
+                  <option value="qft">Approximate Quantum Fourier Transform</option>
+                  <option value="adder">Cuccaro Ripple-Carry Adder (MAJ/UMA)</option>
+                  <option value="grover">Grover Oracle &amp; Diffusion</option>
+                  <option value="ising">2D Trotterized Ising Dynamics</option>
+                  <option value="qaoa">QAOA Ring Ansatz</option>
+                  <option value="ghz">GHZ Entanglement Cascade</option>
+                </select>
+              </div>
+              <div class="cfg-row-2">
+                <div class="cfg-field">
+                  <label for="genQubits">Logical qubits</label>
+                  <input type="number" id="genQubits" value="24" min="2" max="256" step="1" class="mono" />
+                </div>
+                <div class="cfg-field">
+                  <label for="genDepth">Layers / rounds</label>
+                  <input type="number" id="genDepth" value="4" min="1" max="64" step="1" class="mono" />
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <button id="btnGenLoad" class="primary">Generate into editor</button>
+                <button id="btnGenLoadB">Generate into compare editor B</button>
+              </div>
+            </div>
+          </div>
+
+          <label class="field-lbl" for="treeFilter">Or search <span id="circuitCountLbl" class="mono">136</span> benchmarks</label>
+          <input id="treeFilter" class="tree-search" type="text" placeholder="rsa, qft, adder..." />
+          <div id="circuitTree"></div>
+        </section>
+
+        <section class="step" id="stepMachine">
+          <div class="step-hdr"><span class="step-num">2</span><h2>Choose the machine</h2></div>
           <div class="cfg-section">
-            <div class="cfg-section-title">Target Architecture &amp; Noise</div>
             <div class="cfg-field">
-              <label>Architecture Baseline</label>
+              <label for="cfgBaseline">Architecture</label>
               <select id="cfgBaseline">
                 <option value="active_heterogeneous_hetq">HetQ Active 4-Tier (Ours)</option>
                 <option value="passive_hierarchical_qldpc">Passive Multi-Modality (Q-NEXUS)</option>
@@ -1031,7 +1211,7 @@
               </select>
             </div>
             <div class="cfg-field">
-              <label>Noise &amp; Error-Correction Mode</label>
+              <label for="cfgNoiseMode">Error correction</label>
               <select id="cfgNoiseMode">
                 <option value="adaptive_heterogeneous_qec">Adaptive Heterogeneous QEC</option>
                 <option value="fixed_uniform_qec">Fixed Uniform QEC</option>
@@ -1039,71 +1219,71 @@
                 <option value="noiseless">Noiseless Ideal</option>
               </select>
             </div>
-            <label class="cfg-check" title="For RSA-2048, FeMoco-152, Fermi-Hubbard-200, and AQFT-1000: evaluate full published epoch counts when source is unmodified">
-              <input type="checkbox" id="cfgUtilityScale" checked />
-              <span>Full Literature Scale (Utility FTQC)</span>
-            </label>
-          </div>
-
-          <div class="cfg-section">
-            <div class="cfg-section-title">Co-Designed Compiler Mechanisms</div>
-            <label class="cfg-check"><input type="checkbox" id="cfgSpin1D" checked /><span>L1 1D Spin-Strip Contraction (3&times;d)</span></label>
-            <label class="cfg-check"><input type="checkbox" id="cfgPim" checked /><span>L2 In-Memory qLDPC Routing (PIM)</span></label>
-            <label class="cfg-check"><input type="checkbox" id="cfgPrefetch" checked /><span>Async Cross-Code Bell Prefetch</span></label>
-            <label class="cfg-check"><input type="checkbox" id="cfgLookahead" checked /><span>4-Pass Lookahead Flow Scheduler</span></label>
-            <label class="cfg-check"><input type="checkbox" id="cfgAdder" checked /><span>Dedicated Gidney Adder ASIC</span></label>
-            <label class="cfg-check"><input type="checkbox" id="cfgCultivation" checked /><span>Cultivated Magic-State Factories</span></label>
-          </div>
-
-          <div class="cfg-section">
-            <div class="cfg-section-title">Hardware Physics Parameters</div>
             <div class="cfg-row-2">
               <div class="cfg-field">
-                <label>CPU Cores</label>
-                <input type="number" id="cfgCores" value="8" min="1" max="64" step="1" class="mono" />
-              </div>
-              <div class="cfg-field">
-                <label>Target Error</label>
+                <label for="cfgTargetErr" title="Maximum allowed chance of a logical error over the whole circuit">Error budget</label>
                 <input type="number" id="cfgTargetErr" value="0.01" min="0.0001" max="0.5" step="0.001" class="mono" />
               </div>
-            </div>
-            <div class="cfg-row-2">
               <div class="cfg-field">
-                <label>CPU 2Q Err p2Q</label>
+                <label for="cfgCores">CPU cores</label>
+                <input type="number" id="cfgCores" value="8" min="1" max="64" step="1" class="mono" />
+              </div>
+            </div>
+          </div>
+
+          <div class="cfg-section">
+            <div class="cfg-section-title">HetQ features</div>
+            <label class="cfg-check" title="L1 1D spin-strip contraction (3&times;d)"><input type="checkbox" id="cfgSpin1D" checked /><span>Compact spin cache</span></label>
+            <label class="cfg-check" title="L2 in-memory qLDPC routing (PIM)"><input type="checkbox" id="cfgPim" checked /><span>Compute inside memory</span></label>
+            <label class="cfg-check" title="Async cross-code Bell prefetch"><input type="checkbox" id="cfgPrefetch" checked /><span>Bell-pair pre-fetch</span></label>
+            <label class="cfg-check" title="4-pass lookahead flow scheduler"><input type="checkbox" id="cfgLookahead" checked /><span>Lookahead scheduler</span></label>
+            <label class="cfg-check" title="Dedicated Gidney adder ASIC"><input type="checkbox" id="cfgAdder" checked /><span>Dedicated adder block</span></label>
+            <label class="cfg-check" title="Cultivated magic-state factories"><input type="checkbox" id="cfgCultivation" checked /><span>Cultivated magic-state factories</span></label>
+          </div>
+
+          <details class="adv" id="advSettings">
+            <summary>Advanced hardware settings</summary>
+            <label class="cfg-check" title="For RSA-2048, FeMoco-152, Fermi-Hubbard-200, and AQFT-1000: evaluate full published epoch counts when source is unmodified">
+              <input type="checkbox" id="cfgUtilityScale" checked />
+              <span>Full literature scale (utility workloads)</span>
+            </label>
+            <div class="cfg-row-2" style="margin-top:6px;">
+              <div class="cfg-field">
+                <label for="cfgP2Q">CPU 2Q error p2Q</label>
                 <input type="number" id="cfgP2Q" value="0.00035" min="0.00001" max="0.02" step="0.00005" class="mono" />
               </div>
               <div class="cfg-field">
-                <label>CPU Cycle (us)</label>
+                <label for="cfgCpuCycle">CPU cycle (us)</label>
                 <input type="number" id="cfgCpuCycle" value="1.1" min="0.1" max="50" step="0.1" class="mono" />
               </div>
             </div>
             <div class="cfg-row-2">
               <div class="cfg-field">
-                <label>qLDPC Cycle (us)</label>
+                <label for="cfgRamCycle">qLDPC cycle (us)</label>
                 <input type="number" id="cfgRamCycle" value="100" min="1" max="5000" step="10" class="mono" />
               </div>
               <div class="cfg-field">
-                <label>Spin Bias &eta;</label>
+                <label for="cfgSpinBias">Spin bias &eta;</label>
                 <input type="number" id="cfgSpinBias" value="54" min="1" max="1000" step="1" class="mono" />
               </div>
             </div>
             <div class="cfg-row-2">
               <div class="cfg-field">
-                <label>Magic Factories</label>
+                <label for="cfgFactories">Magic factories</label>
                 <input type="number" id="cfgFactories" value="4" min="1" max="32" step="1" class="mono" />
               </div>
               <div class="cfg-field">
-                <label>Lookahead H</label>
+                <label for="cfgLookaheadDepth">Lookahead H</label>
                 <input type="number" id="cfgLookaheadDepth" value="64" min="4" max="512" step="4" class="mono" />
               </div>
             </div>
             <div class="cfg-row-2">
               <div class="cfg-field">
-                <label>Optical EPR (Hz)</label>
+                <label for="cfgEprRate">Optical EPR (Hz)</label>
                 <input type="number" id="cfgEprRate" value="100000" min="100" max="10000000" step="10000" class="mono" />
               </div>
               <div class="cfg-field">
-                <label>Switch Topology</label>
+                <label for="cfgTopology">Switch topology</label>
                 <select id="cfgTopology">
                   <option value="all_to_all">all_to_all</option>
                   <option value="grid_2d">grid_2d</option>
@@ -1113,49 +1293,15 @@
                 </select>
               </div>
             </div>
-            <div style="display:flex; gap:6px; margin-top:8px;">
-              <button id="btnApplyCfg" class="primary" style="flex:1;">Compile with Config</button>
-              <button id="btnResetCfg">Reset</button>
-            </div>
-          </div>
-        </div>
+            <button id="btnResetCfg" style="width:100%;">Reset all settings</button>
+          </details>
+        </section>
 
-        <!-- SIDE 3: PARAMETRIC CIRCUIT GENERATOR -->
-        <div class="side-pane" id="side-generator">
-          <div class="cfg-section">
-            <div class="cfg-section-title">Synthesize Custom OpenQASM 2.0</div>
-            <div class="cfg-field">
-              <label>Algorithm Template</label>
-              <select id="genTemplate">
-                <option value="het_register">Active Compute + Memory Register</option>
-                <option value="qft">Approximate Quantum Fourier Transform</option>
-                <option value="adder">Cuccaro Ripple-Carry Adder (MAJ/UMA)</option>
-                <option value="grover">Grover Oracle &amp; Diffusion</option>
-                <option value="ising">2D Trotterized Ising Dynamics</option>
-                <option value="qaoa">QAOA Ring Ansatz</option>
-                <option value="ghz">GHZ Entanglement Cascade</option>
-              </select>
-            </div>
-            <div class="cfg-row-2">
-              <div class="cfg-field">
-                <label>Logical Qubits N</label>
-                <input type="number" id="genQubits" value="24" min="2" max="256" step="1" class="mono" />
-              </div>
-              <div class="cfg-field">
-                <label>Layers / Rounds</label>
-                <input type="number" id="genDepth" value="4" min="1" max="64" step="1" class="mono" />
-              </div>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:6px; margin-top:8px;">
-              <button id="btnGenLoad" class="primary">Generate into Main Editor</button>
-              <button id="btnGenLoadB">Generate into Compare Editor B</button>
-            </div>
-          </div>
-          <div style="font-size:11.5px; color:var(--fg-muted); line-height:1.5;">
-            Generates standard OpenQASM 2.0 directly in the editor. Edit any gate (`h`, `cx`, `cz`, `t`, `tdg`, `ccx`, `rz`, `rx`, `ry`, `cp`, `swap`) and press <span class="mono">Ctrl+Enter</span> to recompile across all 6 hardware baselines.
-          </div>
-        </div>
-
+      </div>
+      <div class="sidebar-footer">
+        <div class="step-hdr"><span class="step-num go">3</span><h2>Compile</h2></div>
+        <button id="btnCompile" class="primary big" title="Compile the active circuit (Ctrl+Enter)">Compile and compare</button>
+        <div class="hint mono">Ctrl + Enter</div>
       </div>
     </aside>
 
@@ -1187,7 +1333,7 @@
         <div class="editor-box" id="editorBoxB" style="display:none;">
           <div class="editor-subhdr">
             <span class="mono">Circuit B (Comparison Input)</span>
-            <button id="btnRunSplitCompare" class="primary" style="height:20px; font-size:11px; padding:0 7px;">Diff A vs B</button>
+            <button id="btnRunSplitCompare" class="primary" >Diff A vs B</button>
           </div>
           <div class="code-wrap">
             <div class="gutter" id="gutterB">1</div>
@@ -1228,49 +1374,61 @@
     <!-- RIGHT PANE: COMPILER INSPECTOR & DIFF OUTPUT -->
     <section class="right-pane" id="rightPane">
 
-      <!-- 6-Metric Strip -->
+      <!-- Result headline -->
+      <div class="hero-band" id="heroBand" aria-live="polite">
+        <div>
+          <div class="hero-lbl" id="heroLbl">Compile a circuit to see how big a machine it needs</div>
+          <div class="hero-num"><span id="heroQubits">--</span> <span class="hero-unit">physical qubits</span></div>
+        </div>
+        <div class="hero-side">
+          <span class="hero-pill" id="heroPill" hidden></span>
+          <div class="hero-note" id="heroNote"></div>
+        </div>
+      </div>
+
+      <!-- Scoreboard -->
       <div class="metrics-strip" id="metricsStrip">
-        <div class="metric-cell" title="Algorithmic Quantum Bits in the input program">
-          <div class="metric-lbl">Problem Size</div>
-          <div class="metric-val" id="mLogical">--</div>
-          <div class="metric-sub" id="mGatesSub">--</div>
-        </div>
-        <div class="metric-cell" title="Error-correction protection level required to survive noise">
-          <div class="metric-lbl">Protection d</div>
-          <div class="metric-val" id="mDistance">--</div>
-          <div class="metric-sub" id="mCodeSub">--</div>
-        </div>
-        <div class="metric-cell" title="Total Physical Qubits required to build the machine (Lower is Better)">
-          <div class="metric-lbl">Qubits (Lower=Best)</div>
+        <div class="metric-cell" title="Total physical qubits needed to build the machine (lower is better)">
+          <div class="metric-lbl">Size</div>
           <div class="metric-val" id="mPhysQ">--</div>
           <div class="metric-sub" id="mPhysSub">--</div>
         </div>
-        <div class="metric-cell" title="Total Wall-Clock Execution Time from start to finish (Lower is Better)">
-          <div class="metric-lbl">Time (Lower=Best)</div>
+        <div class="metric-cell" title="Total wall-clock execution time from start to finish (lower is better)">
+          <div class="metric-lbl">Time</div>
           <div class="metric-val" id="mRuntime">--</div>
           <div class="metric-sub" id="mTimeSub">--</div>
         </div>
-        <div class="metric-cell" title="Combined Hardware Size x Time Cost (Lower is Better)">
-          <div class="metric-lbl">Size &times; Time</div>
-          <div class="metric-val" id="mStv">--</div>
-          <div class="metric-sub" id="mStvSub">--</div>
-        </div>
-        <div class="metric-cell" title="Probability that the computation finishes without a logical error (>99% target)">
+        <div class="metric-cell" title="Probability that the computation finishes without a logical error (99% target by default)">
           <div class="metric-lbl">Accuracy</div>
           <div class="metric-val" id="mFidelity">--</div>
           <div class="metric-sub" id="mFidSub">--</div>
+        </div>
+        <div class="metric-cell" title="Error-correction code distance needed to survive noise">
+          <div class="metric-lbl">Protection</div>
+          <div class="metric-val" id="mDistance">--</div>
+          <div class="metric-sub" id="mCodeSub">--</div>
+        </div>
+        <div class="metric-cell" title="Logical qubits and gates in the input program">
+          <div class="metric-lbl">Circuit</div>
+          <div class="metric-val" id="mLogical">--</div>
+          <div class="metric-sub" id="mGatesSub">--</div>
+        </div>
+        <div class="metric-cell" title="Combined hardware size x time cost (lower is better)">
+          <div class="metric-lbl">Size &times; time</div>
+          <div class="metric-val" id="mStv">--</div>
+          <div class="metric-sub" id="mStvSub">--</div>
         </div>
       </div>
 
       <!-- Output Inspector Tabs -->
       <div class="pane-tabbar">
         <div class="pane-tabs" id="outTabs">
-          <button class="tab-btn active" data-out="chips">6-Chip</button>
-          <button class="tab-btn" data-out="diff">A/B Diff</button>
-          <button class="tab-btn" data-out="passes">Passes (P1–P4)</button>
-          <button class="tab-btn" data-out="qec">QEC</button>
-          <button class="tab-btn" data-out="ablations">Ablations</button>
-          <button class="tab-btn" data-out="benchmarks">Benchmarks (136)</button>
+          <button class="tab-btn active" data-out="chips">Compare</button>
+          <button class="tab-btn" data-out="ablations">What if</button>
+          <button class="tab-btn" data-out="passes">How it compiled</button>
+          <button class="tab-btn" data-out="qec">Layout</button>
+          <button class="tab-btn" data-out="diff">A/B diff</button>
+          <button class="tab-btn" data-out="benchmarks">Benchmarks</button>
           <button class="tab-btn" data-out="json">JSON</button>
           <button class="tab-btn" data-out="guide">Guide</button>
         </div>
@@ -1282,28 +1440,28 @@
         <div class="out-view active" id="out-chips">
           <div class="guide-banner">
             <div>
-              <b>Scoreboard Rule:</b> Lower <b>Physical Qubits</b> (smaller machine) &amp; lower <b>Time</b> (faster finish) at &ge;99% accuracy wins.
+              <b>How to read this:</b> fewer <b>physical qubits</b> means a smaller machine, less <b>time</b> means a faster answer. Both count only if accuracy stays at or above the target.
             </div>
             <div style="display:flex; gap:5px; flex-shrink:0;">
-              <button id="btnBannerTour" class="primary" style="height:22px; font-size:11px;">Start 4-Step Tour</button>
-              <button id="btnBannerGuideTab" style="height:22px; font-size:11px;">Read Guide</button>
+              <button id="btnBannerTour" class="primary">Take the tour</button>
+              <button id="btnBannerGuideTab">Read the guide</button>
             </div>
           </div>
 
           <div class="sec-hdr">
-            <span class="sec-title">Visual Hardware Size &amp; Speed Comparison Across 6 Quantum Architectures</span>
-            <span class="sec-meta">Log10 Scale &bull; Lower is Better</span>
+            <span class="sec-title">Size and time on six machines</span>
+            <span class="sec-meta">log scale &bull; lower is better</span>
           </div>
           <div id="chipBarsWrap"></div>
 
           <div class="sec-hdr">
-            <span class="sec-title">Detailed Side-by-Side Architecture Table</span>
+            <span class="sec-title">Full comparison table</span>
             <span class="sec-meta" id="chipsModeMeta">Adaptive Heterogeneous QEC</span>
           </div>
           <div id="chipTableWrap"></div>
 
           <div class="sec-hdr">
-            <span class="sec-title">4-Mode Program Survival Accuracy Matrix (All 6 Architectures)</span>
+            <span class="sec-title">Accuracy under four noise modes</span>
             <span class="sec-meta">Target &ge; 99.0%</span>
           </div>
           <div id="fourModeWrap"></div>
@@ -1312,10 +1470,10 @@
         <!-- VIEW 2: A/B CIRCUIT & CONFIG DIFF -->
         <div class="out-view" id="out-diff">
           <div class="sec-hdr">
-            <span class="sec-title">Side-by-Side Diff Inspector (Snapshot A vs. Snapshot B)</span>
+            <span class="sec-title">Snapshot A against Snapshot B</span>
             <div style="display:flex; gap:6px;">
-              <button id="btnDiffVsPassive" style="height:22px; font-size:11px;">Quick Diff: Active HetQ vs Passive</button>
-              <button id="btnDiffVsMono" style="height:22px; font-size:11px;">Quick Diff: Active HetQ vs Monolithic</button>
+              <button id="btnDiffVsPassive" >HetQ vs passive qLDPC</button>
+              <button id="btnDiffVsMono" >HetQ vs monolithic</button>
             </div>
           </div>
           <div id="diffContentWrap"></div>
@@ -1335,7 +1493,7 @@
         <!-- VIEW 4: QEC LATTICE GEOMETRY -->
         <div class="out-view" id="out-qec">
           <div class="sec-hdr">
-            <span class="sec-title">Modality-Native QEC Code Geometry</span>
+            <span class="sec-title">Error-correcting code layout per tier</span>
             <span class="sec-meta" id="qecGeoMeta"></span>
           </div>
           <div id="qecGeoWrap"></div>
@@ -1344,18 +1502,18 @@
         <!-- VIEW 5: COMPONENT ABLATIONS & SWEEPS -->
         <div class="out-view" id="out-ablations">
           <div class="sec-hdr">
-            <span class="sec-title">Live Component Ablation Study (A0–A4 on Active Circuit)</span>
+            <span class="sec-title">What each HetQ feature is worth (one switched off at a time)</span>
             <span class="sec-meta" id="ablCircuitMeta"></span>
           </div>
           <div id="ablationTableWrap"></div>
 
           <div class="sec-hdr" style="margin-top:14px;">
-            <span class="sec-title">Multi-Core CPU Speedup &amp; Memory-Clock Ratio Sweeps</span>
-            <button id="btnRunSweeps" class="primary" style="height:22px; font-size:11px;">Run Live Sweeps</button>
+            <span class="sec-title">Sweeps: CPU cores and memory-clock ratio</span>
+            <button id="btnRunSweeps" class="primary" >Run sweeps</button>
           </div>
           <div id="sweepsWrap">
             <div style="color:var(--fg-muted); font-size:12px; padding:8px 0;">
-              Click <b>Run Live Sweeps</b> to evaluate 1&ndash;16 CPU cores and T_RAM / T_CPU ratios (1&ndash;1000&times;) on the active circuit.
+              Press <b>Run sweeps</b> to evaluate 1&ndash;16 CPU cores and T_RAM / T_CPU ratios (1&ndash;1000&times;) on the active circuit.
             </div>
           </div>
         </div>
@@ -1363,16 +1521,16 @@
         <!-- VIEW 6: 136-CIRCUIT BENCHMARK EXPLORER -->
         <div class="out-view" id="out-benchmarks">
           <div class="sec-hdr">
-            <span class="sec-title">136-Circuit Benchmark Suite (Click Any Row to Load &amp; Compile)</span>
+            <span class="sec-title">All 136 benchmarks (click a row to load and compile it)</span>
             <div style="display:flex; gap:6px; align-items:center;">
-              <select id="benchCatFilter" style="height:23px; font-size:11.5px;">
+              <select id="benchCatFilter" >
                 <option value="all">All Categories</option>
                 <option value="utility">Utility FTQC (4)</option>
                 <option value="small">Small</option>
                 <option value="medium">Medium</option>
                 <option value="large">Large</option>
               </select>
-              <input id="benchSearch" type="text" placeholder="Search benchmark..." style="height:23px; font-size:11.5px; width:150px;" />
+              <input id="benchSearch" type="text" placeholder="Search benchmark..." style="width:170px;" />
             </div>
           </div>
           <div id="benchSuiteWrap"></div>
@@ -1381,14 +1539,14 @@
         <!-- VIEW 7: RAW JSON & CLI -->
         <div class="out-view" id="out-json">
           <div class="sec-hdr">
-            <span class="sec-title">Reproducible CLI Command</span>
-            <button id="btnCopyCli" style="height:22px; font-size:11px;">Copy CLI</button>
+            <span class="sec-title">Command line that reproduces this run</span>
+            <button id="btnCopyCli" >Copy CLI</button>
           </div>
           <pre id="cliBox" class="json-pre" style="margin-bottom:14px;"></pre>
 
           <div class="sec-hdr">
-            <span class="sec-title">Full Compiler &amp; Simulator Output JSON</span>
-            <button id="btnCopyJson" style="height:22px; font-size:11px;">Copy JSON</button>
+            <span class="sec-title">Full compiler output (JSON)</span>
+            <button id="btnCopyJson" >Copy JSON</button>
           </div>
           <pre id="jsonBox" class="json-pre"></pre>
         </div>
@@ -1396,8 +1554,8 @@
         <!-- VIEW 8: INTERACTIVE QUICK-START JUDGE'S GUIDE -->
         <div class="out-view" id="out-guide">
           <div class="sec-hdr">
-            <span class="sec-title">How to Test HetQ Compiler Studio in 60 Seconds</span>
-            <button id="btnGuideLaunchTour" class="primary" style="height:22px; font-size:11px;">Launch Spotlight Tour</button>
+            <span class="sec-title">HetQ Compiler Studio in 60 seconds</span>
+            <button id="btnGuideLaunchTour" class="primary" >Take the tour</button>
           </div>
 
           <div class="guide-step-card">
@@ -1413,40 +1571,40 @@
           <div class="guide-step-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
               <b>Step 1 &mdash; Pick Any Real-World Workload or Synthesize Your Own Circuit</b>
-              <button id="btnGuideStep1" style="height:22px; font-size:11px;">Try: Generate Custom 24-Qubit Adder</button>
+              <button id="btnGuideStep1" >Try: Generate Custom 24-Qubit Adder</button>
             </div>
             <div style="font-size:12px; color:var(--fg-secondary);">
-              Click any benchmark in the left <b>Explorer</b> (e.g. <code>RSA-2048</code> encryption, <code>FeMoco-152</code> fertilizer catalysis, or any of the 132 <code>QASMBench</code> circuits), or click the <b>+</b> icon on the far-left rail to generate a custom circuit of any size and edit the OpenQASM code directly.
+              Click any benchmark in the left <b>Explorer</b> (e.g. <code>RSA-2048</code> encryption, <code>FeMoco-152</code> fertilizer catalysis, or any of the 132 <code>QASMBench</code> circuits), or press <b>Generate</b> in step 1 to create a circuit of any size, or <b>Upload .qasm</b> to bring your own. You can edit the OpenQASM code directly.
             </div>
           </div>
 
           <div class="guide-step-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
               <b>Step 2 &mdash; Compare Hardware Size &amp; Speed Across 6 Quantum Architectures</b>
-              <button id="btnGuideStep2" style="height:22px; font-size:11px;">Show 6-Chip Visual Bars</button>
+              <button id="btnGuideStep2" >Show the comparison</button>
             </div>
             <div style="font-size:12px; color:var(--fg-secondary);">
-              Open the <b>6-Chip</b> tab to compare <b>HetQ Active 4-Tier</b> head-to-head against Monolithic Superconducting, Passive Multi-Modality, Multi-Chip Optical, Trapped-Ion, and Neutral-Atom architectures on your exact circuit.
+              Open the <b>Compare</b> tab to compare <b>HetQ Active 4-Tier</b> head-to-head against Monolithic Superconducting, Passive Multi-Modality, Multi-Chip Optical, Trapped-Ion, and Neutral-Atom architectures on your exact circuit.
             </div>
           </div>
 
           <div class="guide-step-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
               <b>Step 3 &mdash; Turn Off Individual Mechanisms to See Bottlenecks Return</b>
-              <button id="btnGuideStep3" style="height:22px; font-size:11px;">Open Compiler Switches &amp; Ablations</button>
+              <button id="btnGuideStep3" >Open the feature switches</button>
             </div>
             <div style="font-size:12px; color:var(--fg-secondary);">
-              Click the sliders icon on the far-left rail to toggle off <i>L1 Spin Contraction</i>, <i>L2 In-Memory Routing</i>, or <i>Async Bell Prefetch</i>, or open the <b>Ablations</b> tab to watch qubit count jump 2.1&times;&ndash;4.7&times; and runtime slow down 18&times;&ndash;40&times; when any mechanism is removed.
+              In step 2, untick <i>Compact spin cache</i>, <i>Compute inside memory</i> or <i>Bell-pair pre-fetch</i> and compile again, or open the <b>What if</b> tab to watch qubit count jump 2.1&times;&ndash;4.7&times; and runtime slow down 18&times;&ndash;40&times; when any mechanism is removed.
             </div>
           </div>
 
           <div class="guide-step-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
               <b>Step 4 &mdash; Run Side-by-Side Split A/B Diff on Two Circuits</b>
-              <button id="btnGuideStep4" style="height:22px; font-size:11px;">Demo Split A/B Circuit Diff</button>
+              <button id="btnGuideStep4" >Demo Split A/B Circuit Diff</button>
             </div>
             <div style="font-size:12px; color:var(--fg-secondary);">
-              Click <b>Split A/B</b> in the top bar to open two side-by-side circuit editors (or click <i>Quick Diff</i> inside the <b>A/B Diff</b> tab) to see exact per-tier qubit and runtime deltas between any two circuits or configurations.
+              Press <b>Compare two circuits</b> in the top bar to open two side-by-side circuit editors (or use the shortcuts inside the <b>A/B diff</b> tab) to see exact per-tier qubit and runtime deltas between any two circuits or configurations.
             </div>
           </div>
         </div>
@@ -1460,15 +1618,15 @@
   <div class="tour-popover" id="tourPopover" role="dialog" aria-label="Interactive Guide">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
       <span id="tourStepBadge" class="tag ok">Step 1 of 4</span>
-      <button id="btnTourClose" style="height:20px; font-size:11px; padding:0 6px;">Close</button>
+      <button id="btnTourClose" >Close</button>
     </div>
     <div id="tourTitle" style="font-weight:600; font-size:13px; margin-bottom:4px;"></div>
     <div id="tourBody" style="font-size:12px; color:var(--fg-secondary); line-height:1.45; margin-bottom:10px;"></div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-      <button id="btnTourTry" style="height:24px; font-size:11.5px;">Try It Now</button>
+      <button id="btnTourTry" >Try It Now</button>
       <div style="display:flex; gap:5px;">
-        <button id="btnTourPrev" style="height:24px; font-size:11.5px;">Back</button>
-        <button id="btnTourNext" class="primary" style="height:24px; font-size:11.5px;">Next Step</button>
+        <button id="btnTourPrev" >Back</button>
+        <button id="btnTourNext" class="primary" >Next Step</button>
       </div>
     </div>
   </div>
@@ -1787,23 +1945,23 @@ window.__HETQ_OFFLINE_BOOTSTRAP__ = null;
     const p2 = res.pass2;
 
     // Top 6 metrics
-    el("mLogical").textContent = fmtInt(cs.num_logical_qubits) + " LQ";
+    el("mLogical").textContent = fmtInt(cs.num_logical_qubits) + " qubits";
     el("mGatesSub").textContent = `${fmtCompact(cs.total_gates)} gates · ${fmtCompact(cs.t_gate_count)} T`;
 
     el("mDistance").textContent = cs.is_nisq_qec_subroutine ? "d = 1 (NISQ)" : `d = ${p2.surface_code_distance}`;
     el("mCodeSub").textContent = `Spin ${p2.spin_cache_distance_x}×${p2.spin_cache_distance_z} · Gross d=${p2.gross_ram_distance}`;
 
     el("mPhysQ").textContent = fmtInt(s.total_physical_qubits);
-    el("mPhysSub").textContent = `${s.overall_qubit_compression_ratio}× vs Mono (${fmtCompact(s.monolithic_surface_equivalent_qubits)})`;
+    el("mPhysSub").textContent = "lower is better";
 
     el("mRuntime").textContent = fmtDuration(s.total_wall_clock_seconds);
-    el("mTimeSub").textContent = `${s.speedup_vs_passive}× vs Passive`;
+    el("mTimeSub").textContent = `${s.speedup_vs_passive}× vs passive`;
 
     el("mStv").textContent = fmtStv(s.space_time_volume_qubit_seconds);
     el("mStvSub").textContent = s.baseline === "active_heterogeneous_hetq" ? "Active 4-Tier" : s.baseline;
 
     el("mFidelity").textContent = fmtPct(s.estimated_survival_fidelity, 4);
-    el("mFidSub").textContent = p2.error_budget_satisfied ? "Target error satisfied" : "Below target budget";
+    el("mFidSub").textContent = p2.error_budget_satisfied ? "Meets the error budget" : "Misses the error budget";
 
     // Status bar
     el("statusParseMode").textContent = "Mode: " + (s.parse_mode === "utility_full_scale" ? "Utility Full-Scale" : "OpenQASM DAG");
@@ -1812,6 +1970,7 @@ window.__HETQ_OFFLINE_BOOTSTRAP__ = null;
       ? `SV Equiv: ${Number(s.statevector_fidelity).toFixed(6)}`
       : `Depth: ${fmtCompact(cs.circuit_depth)}`;
 
+    renderHeroBand(res);
     renderCircuitWires(res);
     renderChipComparisons(res);
     renderPassInspector(res);
@@ -2612,25 +2771,60 @@ window.__HETQ_OFFLINE_BOOTSTRAP__ = null;
     });
   }
 
+  function openGenerator(open) {
+    const pane = el("side-generator");
+    pane.hidden = !open;
+    el("btnToggleGen").setAttribute("aria-expanded", String(open));
+    el("btnToggleGen").classList.toggle("active-toggle", open);
+    if (open) pane.scrollIntoView({ block: "nearest" });
+  }
+
+  function showMachineStep() {
+    el("sidebar").classList.remove("collapsed");
+    el("stepMachine").scrollIntoView({ block: "start" });
+  }
+
+  /* Plain-language result headline: size on the chosen machine against a monolithic surface-code machine */
+  function renderHeroBand(res) {
+    const s = res.summary;
+    const chips = res.chip_comparisons || [];
+    const cur = chips.find(c => c.baseline_id === s.baseline);
+    const mono = chips.find(c => c.baseline_id === "monolithic_surface");
+    const hetq = chips.find(c => c.baseline_id === "active_heterogeneous_hetq");
+    const mine = Number(s.total_physical_qubits);
+    const pill = el("heroPill");
+    el("heroLbl").textContent = `${state.activeName || "Your circuit"} on ${cur ? cur.short_name : s.baseline} needs`;
+    el("heroQubits").textContent = fmtInt(mine);
+    pill.hidden = true;
+    pill.classList.remove("neutral");
+    let note = "";
+    if (s.baseline === "monolithic_surface") {
+      if (hetq && Number(hetq.total_physical_qubits) > 0) {
+        note = `HetQ needs ${fmtInt(hetq.total_physical_qubits)} for the same circuit.`;
+      }
+    } else if (mono && mine > 0 && Number(mono.total_physical_qubits) > 0) {
+      const monoQ = Number(mono.total_physical_qubits);
+      const ratio = monoQ / mine;
+      if (ratio >= 1.005) {
+        pill.textContent = `${ratio.toFixed(2)}\u00d7 fewer`;
+        pill.hidden = false;
+        note = `than the ${fmtInt(monoQ)} a monolithic surface-code machine needs for the same circuit.`;
+      } else if (ratio <= 0.995) {
+        pill.textContent = `${(1 / ratio).toFixed(2)}\u00d7 more`;
+        pill.classList.add("neutral");
+        pill.hidden = false;
+        note = `than the ${fmtInt(monoQ)} a monolithic surface-code machine needs for the same circuit.`;
+      } else {
+        note = "The same as a monolithic surface-code machine for this circuit.";
+      }
+    }
+    el("heroNote").textContent = note;
+  }
+
   /* Wire Up UI Event Listeners */
   function bindEvents() {
-    // Activity Rail
-    const titles = { explorer: "Explorer", config: "Compiler Config", generator: "Generator" };
-    document.querySelectorAll(".rail-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-side");
-        const sb = el("sidebar");
-        if (btn.classList.contains("active") && !sb.classList.contains("collapsed")) {
-          sb.classList.add("collapsed");
-          btn.classList.remove("active");
-          return;
-        }
-        sb.classList.remove("collapsed");
-        document.querySelectorAll(".rail-btn").forEach(b => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".side-pane").forEach(p => p.classList.toggle("active", p.id === "side-" + target));
-        el("sidebarTitle").textContent = titles[target] || "Explorer";
-      });
-    });
+    // Step 1: Generate panel toggle
+    el("btnToggleGen").addEventListener("click", () => openGenerator(el("side-generator").hidden));
 
     // Output Tabs
     document.querySelectorAll("#outTabs .tab-btn").forEach(btn => {
@@ -2689,7 +2883,6 @@ window.__HETQ_OFFLINE_BOOTSTRAP__ = null;
     });
 
     el("btnCompile").addEventListener("click", () => runCompile());
-    el("btnApplyCfg").addEventListener("click", () => runCompile());
     el("btnResetCfg").addEventListener("click", () => { resetConfigUI(); runCompile(); });
     el("cfgBaseline").addEventListener("change", () => runCompile());
     el("cfgNoiseMode").addEventListener("change", () => runCompile());
@@ -2815,21 +3008,18 @@ window.__HETQ_OFFLINE_BOOTSTRAP__ = null;
     const tourSteps = [
       {
         targetId: "sidebar",
-        title: "1. Pick a Benchmark or Create Your Own Circuit",
-        body: "Select any of the 136 quantum circuits on the left (such as RSA-2048 encryption or FeMoco catalysis), or use the '+' Generator tab to synthesize a custom OpenQASM circuit of any qubit count.",
+        title: "1. Pick a circuit, or bring your own",
+        body: "Select any of the 136 quantum circuits on the left (such as RSA-2048 encryption or FeMoco catalysis), press Upload .qasm to bring your own, or press Generate to create a circuit of any size.",
         prep: () => {
           el("sidebar").classList.remove("collapsed");
-          document.querySelector('button.rail-btn[data-side="explorer"]').click();
-          if (el("sidebar").classList.contains("collapsed")) {
-            document.querySelector('button.rail-btn[data-side="explorer"]').click();
-          }
+          el("stepCircuit").scrollIntoView({ block: "start" });
         },
         actionLabel: "Load FeMoco-152",
         action: () => loadCircuitById("utility/FeMoco-152")
       },
       {
         targetId: "rightPane",
-        title: "2. Read the Plain-English Scoreboard (Lower = Better)",
+        title: "2. Read the result (lower is better)",
         body: "Physical Qubits measures machine size; Time measures speed. HetQ achieves both the smallest qubit count and fastest runtime across all 6 hardware architectures while keeping accuracy above 99%.",
         prep: () => activateOutTab("chips"),
         actionLabel: "Load RSA-2048",
@@ -2837,13 +3027,10 @@ window.__HETQ_OFFLINE_BOOTSTRAP__ = null;
       },
       {
         targetId: "sidebar",
-        title: "3. Toggle Hardware Mechanisms & Inspect Passes",
-        body: "Uncheck any co-designed mechanism on the left (such as L2 In-Memory Routing or L1 Spin Contraction) and click Compile, or inspect the Ablations tab to see why passive designs hit a memory wall.",
+        title: "3. Switch features off and see what changes",
+        body: "Untick any HetQ feature in step 2 (such as Compute inside memory or Compact spin cache) and press Compile, or read the What if tab to see why passive designs hit a memory wall.",
         prep: () => {
-          el("sidebar").classList.remove("collapsed");
-          document.querySelectorAll(".rail-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-side") === "config"));
-          document.querySelectorAll(".side-pane").forEach(p => p.classList.toggle("active", p.id === "side-config"));
-          el("sidebarTitle").textContent = "Compiler Config";
+          showMachineStep();
           activateOutTab("ablations");
         },
         actionLabel: "View Pass 3 Gantt",
@@ -2854,8 +3041,8 @@ window.__HETQ_OFFLINE_BOOTSTRAP__ = null;
       },
       {
         targetId: "centerPane",
-        title: "4. Edit OpenQASM Live & Run Split A/B Diffs",
-        body: "Edit any gate in the OpenQASM editor (Ctrl+Enter to compile) or click Split A/B in the top bar to compare two circuits side-by-side and inspect exact per-tier qubit and runtime deltas.",
+        title: "4. Edit the code and compare two circuits",
+        body: "Edit any gate in the OpenQASM editor (Ctrl+Enter to compile) or press Compare two circuits in the top bar to see them side by side and inspect exact per-tier qubit and runtime deltas.",
         prep: () => {},
         actionLabel: "Demo Split A/B Diff",
         action: async () => {
@@ -2924,10 +3111,7 @@ window.__HETQ_OFFLINE_BOOTSTRAP__ = null;
     });
     el("btnGuideStep2").addEventListener("click", () => activateOutTab("chips"));
     el("btnGuideStep3").addEventListener("click", () => {
-      el("sidebar").classList.remove("collapsed");
-      document.querySelectorAll(".rail-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-side") === "config"));
-      document.querySelectorAll(".side-pane").forEach(p => p.classList.toggle("active", p.id === "side-config"));
-      el("sidebarTitle").textContent = "Compiler Config";
+      showMachineStep();
       activateOutTab("ablations");
     });
     el("btnGuideStep4").addEventListener("click", () => tourSteps[3].action());
